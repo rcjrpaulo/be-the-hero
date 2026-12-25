@@ -136,6 +136,16 @@ describe('Incident', () => {
             ]);
         });
 
+        it('should let a browser on another origin read X-Total-Count', async () => {
+            const response = await request(app)
+                .get('/incidents')
+                .set('Origin', 'http://localhost:8081');
+
+            expect(response.status).toBe(200);
+            expect(response.headers['x-total-count']).toBe('0');
+            expect(response.headers['access-control-expose-headers']).toBe('X-Total-Count');
+        });
+
         it('should paginate 5 incidents per page and send the total in X-Total-Count', async () => {
             for (let i = 1; i <= 7; i++) {
                 await createIncident(ongId, { title: `Caso ${i}` });
