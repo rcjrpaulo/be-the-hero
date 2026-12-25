@@ -1,0 +1,22 @@
+# dependencias
+node_modules/
+
+# IDE / sistema
+.idea/
+.vscode/
+.DS_Store
+
+# logs
+*.log
+
+# variaveis de ambiente locais (os .env.example ficam no repositorio)
+.env
+.env.local
+.env.*.local
+
+# banco de dados local, cobertura de testes e builds
+*.sqlite
+*.sqlite-journal
+coverage/
+dist/
+build/

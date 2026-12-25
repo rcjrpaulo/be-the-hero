@@ -1,19 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useHistory } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { FiPower, FiTrash2 } from 'react-icons/fi'
 
 import api from '../../services/api'
 
 import './styles.css'
 
-import heroesImg from '../../assets/heroes.png'
 import logoImg from '../../assets/logo.svg'
 
 export default function Profile() {
     const ongName = localStorage.getItem('ongName');
     const ongId = localStorage.getItem('ongId');
     const [incidents, setIncidents] = useState([])
-    const history = useHistory()
+    const navigate = useNavigate()
 
     async function handleDeleteIncident(id) {
         try {
@@ -22,15 +21,16 @@ export default function Profile() {
                     Authorization: ongId
                 }
             })
-            
-        } catch (error) {
+
+            setIncidents(incidents.filter(incident => incident.id !== id));
+        } catch {
             alert('Erro ao deletar caso, tente novamente');
         }
     }
 
     function handleLogout() {
         localStorage.clear();
-        history.push('/');
+        navigate('/');
     }
 
     useEffect(() => {
@@ -41,7 +41,7 @@ export default function Profile() {
         }).then(response => {
             setIncidents(response.data)
         })
-    }, [incidents, ongId]);
+    }, [ongId]);
 
     return (
         <div className="profile-container">
@@ -51,8 +51,8 @@ export default function Profile() {
 
 
                 <Link className="button" to="/incidents/new">Cadastrar novo caso</Link>
-                <button type="button">
-                    <FiPower size={18} color="#e02041" onClick={handleLogout} />
+                <button onClick={handleLogout} type="button">
+                    <FiPower size={18} color="#e02041" />
                 </button>
             </header>
 

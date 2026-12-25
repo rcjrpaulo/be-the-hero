@@ -1,0 +1,120 @@
+# Be The Hero
+
+Projeto da **Semana Omnistack 11** da Rocketseat, feito em 2020 como estudo. Ele liga ONGs a pessoas
+que querem ajudar: a ONG cadastra seus casos (por exemplo, um animal que precisa de cirurgia) e
+qualquer pessoa pode ver os casos e entrar em contato.
+
+Em dezembro de 2026 o projeto foi atualizado para as versões atuais de tudo, sem mudar as telas nem
+as funções.
+
+## As três partes
+
+| Pasta | O que é | Stack |
+| --- | --- | --- |
+| `backend/` | API REST | Node 24, Express 5, Knex 3, SQLite (`sqlite3`), celebrate/Joi, Jest + Supertest |
+| `frontend/` | Site usado pela ONG | React 19, Vite 8, React Router 8, Axios, Vitest + Testing Library, oxlint |
+| `mobile/` | App usado por quem quer ajudar | React Native (Expo) |
+
+## Como rodar
+
+Você precisa do Node 24 (`nvm use 24`). Cada pasta tem as suas dependências (npm).
+
+### Backend
+
+```bash
+cd backend
+npm install
+npm run migrate   # cria o banco em src/database/db.sqlite
+npm run dev       # sobe a API em http://localhost:3333 e reinicia quando o código muda
+```
+
+`npm start` sobe sem reiniciar sozinho. Para usar outra porta: `PORT=4000 npm start`.
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm start         # abre em http://localhost:3000
+```
+
+O site chama a API em `http://localhost:3333`. Para mudar, copie `.env.example` para `.env` e troque
+`VITE_API_URL`. Outros comandos: `npm run build` (gera `dist/`), `npm run preview` (serve o build) e
+`npm run lint`.
+
+### Mobile
+
+É um app Expo na pasta `mobile/`. Rode com:
+
+```bash
+cd mobile
+npx expo start
+```
+
+## Testes
+
+```bash
+cd backend && npm test    # Jest + Supertest, banco SQLite em memória, novo a cada teste
+cd frontend && npm test   # Vitest + Testing Library, com a API simulada
+```
+
+Os dois comandos já medem a cobertura e **falham se ela ficar abaixo de 99%** (linhas, funções,
+desvios e instruções). Os limites ficam em `backend/jest.config.js` e `frontend/vite.config.js`.
+
+Ficam fora da conta de cobertura, só no backend, porque não são regra de negócio:
+
+- `src/database/migrations/` — só descreve as tabelas (roda em todos os testes de integração);
+- `src/server.js` — só chama `app.listen()`;
+- `knexfile.js` — só configuração (fica fora de `src/`).
+
+No frontend nada foi excluído.
+
+## Regras de negócio
+
+Entre parênteses está o arquivo onde a regra está no código.
+
+### ONG
+
+- Para se cadastrar, a ONG informa nome, e-mail, WhatsApp, cidade e UF. Todos são obrigatórios; o
+  e-mail tem que ser válido, o WhatsApp tem de 8 a 15 caracteres e a UF tem exatamente 2. Campo a
+  mais é recusado (`backend/src/routes.js`, `POST /ongs`).
+- A ONG não escolhe o ID: o sistema gera um ID aleatório de 8 caracteres (hexadecimal) e devolve só
+  ele (`backend/src/utils/generateUniqueId.js`, `backend/src/controllers/OngController.js`).
+- O site mostra esse ID num aviso depois do cadastro e volta para a tela de login
+  (`frontend/src/pages/Register`).
+- `GET /ongs` lista todas as ONGs (`OngController.js`).
+
+### Login
+
+- Não existe senha. A ONG entra só com o seu ID; se o ID existe, a API devolve o nome da ONG, senão
+  responde 400 (`backend/src/controllers/SessionController.js`, `POST /sessions`).
+- O site guarda o ID e o nome no navegador (`localStorage`) e vai para a tela de casos; se o login
+  falha, mostra um aviso (`frontend/src/pages/Logon`).
+- Nas chamadas seguintes, o ID da ONG vai no cabeçalho `Authorization`
+  (`frontend/src/pages/Profile`, `frontend/src/pages/NewIncident`).
+- Sair apaga os dados guardados no navegador e volta para o login (`frontend/src/pages/Profile`).
+
+### Casos
+
+- Todo caso pertence a uma ONG: é criado com o ID da ONG que veio no `Authorization`
+  (`backend/src/controllers/IncidentController.js`, coluna `ong_id` em
+  `backend/src/database/migrations`).
+- Para criar um caso é preciso título, descrição e valor (um número), e a ONG do `Authorization` tem
+  que existir; se não existir, a API responde 401 (`backend/src/routes.js`, `IncidentController.js`,
+  `POST /incidents`).
+- A lista pública (`GET /incidents`, usada pelo app mobile) mostra os casos de todas as ONGs, junto
+  com os dados de contato da ONG (nome, e-mail, WhatsApp, cidade e UF). Vem de 5 em 5: `page` é um
+  número inteiro a partir de 1 (padrão 1), e o total de casos vai no cabeçalho `X-Total-Count`
+  (`IncidentController.js`, `routes.js`).
+- A tela da ONG (`GET /profile`) mostra só os casos dela, todos de uma vez, com o valor em reais
+  (`backend/src/controllers/ProfileController.js`, `frontend/src/pages/Profile`).
+- Só a ONG dona pode apagar um caso. Outra ONG (ou ninguém logado) recebe 401; caso que não existe
+  dá 404; quando apaga, a API responde 204 e o caso some da lista (`IncidentController.js`,
+  `DELETE /incidents/:id`, `frontend/src/pages/Profile`).
+
+### Erros
+
+- Dado inválido não derruba a API: a resposta é 400 em JSON dizendo qual campo está errado
+  (`backend/src/app.js`, `backend/src/routes.js`).
+- No site, qualquer falha da API vira um aviso na tela e a pessoa continua onde estava
+  (`frontend/src/pages`).

@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
-import { useHistory, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router';
 import { FiArrowLeft } from 'react-icons/fi';
 
 import api from '../../services/api'
 
 import './styles.css'
 
-import heroesImg from '../../assets/heroes.png'
 import logoImg from '../../assets/logo.svg'
 
 export default function NewIncident() {
@@ -14,7 +13,7 @@ export default function NewIncident() {
     const [description, setDescription] = useState('');
     const [value, setValue] = useState('');
 
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const ongId = localStorage.getItem('ongId');
 
@@ -34,9 +33,9 @@ export default function NewIncident() {
                 }
             });
 
-            history.push('/profile')
+            navigate('/profile')
             
-        } catch (error) {
+        } catch {
             alert('Erro ao cadastrar caso, tente novamente.')
         }
     }
