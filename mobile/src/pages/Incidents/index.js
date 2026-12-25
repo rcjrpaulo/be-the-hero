@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Feather } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 import {Text, View, FlatList, Image, TouchableOpacity} from 'react-native';
 import api from '../../services/api';
 
@@ -9,7 +9,7 @@ import logoImg from '../../assets/logo.png';
 import styles from './styles';
 
 export default function Incidents() {
-    const navigation = useNavigation();
+    const router = useRouter();
 
     const [incidents, setIncidents] = useState([]);
     const [total, setTotal] = useState(0);
@@ -17,7 +17,7 @@ export default function Incidents() {
     const [loading, setLoading] = useState(false);
 
     function navigateToDetail(incident) {
-        navigation.navigate('Detail', { incident });
+        router.push({ pathname: '/detail', params: incident });
     }
 
     async function loadIncidents() {
@@ -31,14 +31,19 @@ export default function Incidents() {
 
         setLoading(true);
 
-        const response = await api.get('incidents', {
-            params: { page }
-        });
+        try {
+            const response = await api.get('incidents', {
+                params: { page }
+            });
 
-        setIncidents([...incidents, ...response.data]);
-        setTotal(response.headers['x-total-count']);
-        setPage(page + 1)
-        setLoading(false);
+            setIncidents([...incidents, ...response.data]);
+            setTotal(response.headers['x-total-count']);
+            setPage(page + 1)
+        } catch (error) {
+            console.warn('Não foi possível carregar os casos', error);
+        } finally {
+            setLoading(false);
+        }
     }
 
     useEffect(() => {
@@ -46,8 +51,8 @@ export default function Incidents() {
     }, []);
 
     return (
-        <View styles={styles.container}>
-            <View styles={styles.header}>
+        <View testID="incidents-screen" style={styles.container}>
+            <View testID="incidents-header" style={styles.header}>
                 <Image source={logoImg}/>
                 <Text style={styles.headerText}>
                     Total de <Text style={styles.headerTextBold}>{total} casos</Text>.
@@ -58,6 +63,7 @@ export default function Incidents() {
             <Text style={styles.description}>Escolha um dos casos abaixo e salve o dia</Text>
 
             <FlatList
+                testID="incident-list"
                 style={styles.incidentList}
                 keyExtractor={incident => String(incident.id)}
                 // showsVerticalScrollIndicator={false}
