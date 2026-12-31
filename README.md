@@ -7,6 +7,16 @@ qualquer pessoa pode ver os casos e entrar em contato.
 Em dezembro de 2026 o projeto foi atualizado para as versões atuais de tudo, sem mudar as telas nem
 as funções.
 
+## Telas
+
+Prints do projeto rodando localmente, com dados fictícios. As do app foram tiradas da versão web do Expo, em tamanho de celular.
+
+<img src="docs/prints/casos.png" alt="Site: casos cadastrados pela ONG" width="800">
+
+| Site: login | Site: novo caso | App: casos | App: detalhe |
+| --- | --- | --- | --- |
+| <img src="docs/prints/login.png" alt="Site: tela de login da ONG" height="300"> | <img src="docs/prints/novo-caso.png" alt="Site: cadastro de um novo caso" height="300"> | <img src="docs/prints/app-casos.png" alt="App: lista de casos" height="300"> | <img src="docs/prints/app-detalhe.png" alt="App: detalhe do caso com os botões de contato" height="300"> |
+
 ## As três partes
 
 | Pasta | O que é | Stack |
