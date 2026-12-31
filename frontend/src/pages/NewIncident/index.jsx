@@ -55,9 +55,24 @@ export default function NewIncident() {
         </section>
 
         <form onSubmit={handleNewIncident}>
-          <input placeholder="Título do caso" value={title} onChange={e => setTitle(e.target.value)} />
-          <textarea placeholder="Descrição" value={description} onChange={e => setDescription(e.target.value)} />
-          <input placeholder="Valor em reais" value={value} onChange={e => setValue(e.target.value)} />
+          <input
+            aria-label="Título do caso"
+            placeholder="Título do caso"
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+          />
+          <textarea
+            aria-label="Descrição"
+            placeholder="Descrição"
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+          />
+          <input
+            aria-label="Valor em reais"
+            placeholder="Valor em reais"
+            value={value}
+            onChange={e => setValue(e.target.value)}
+          />
 
           <button className="button" type="submit">
             Cadastrar

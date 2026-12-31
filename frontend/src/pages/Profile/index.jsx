@@ -34,6 +34,8 @@ export default function Profile() {
   }
 
   useEffect(() => {
+    let ignore = false;
+
     api
       .get('profile', {
         headers: {
@@ -41,8 +43,15 @@ export default function Profile() {
         },
       })
       .then(response => {
-        setIncidents(response.data);
+        if (!ignore) {
+          setIncidents(response.data);
+        }
       });
+
+    // Resposta que chega depois de sair da tela não mexe mais no estado.
+    return () => {
+      ignore = true;
+    };
   }, [ongId]);
 
   return (
@@ -54,7 +63,7 @@ export default function Profile() {
         <Link className="button" to="/incidents/new">
           Cadastrar novo caso
         </Link>
-        <button onClick={handleLogout} type="button">
+        <button aria-label="Sair" onClick={handleLogout} type="button">
           <FiPower size={18} color="#e02041" />
         </button>
       </header>
@@ -73,7 +82,11 @@ export default function Profile() {
             <strong>VALOR:</strong>
             <p>{Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(incident.value)}</p>
 
-            <button onClick={() => handleDeleteIncident(incident.id)} type="button">
+            <button
+              aria-label={`Apagar o caso ${incident.title}`}
+              onClick={() => handleDeleteIncident(incident.id)}
+              type="button"
+            >
               <FiTrash2 size={20} color="#a8a8b3" />
             </button>
           </li>

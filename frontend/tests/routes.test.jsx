@@ -23,6 +23,16 @@ describe('Routes', () => {
     vi.clearAllMocks();
   });
 
+  it.each([
+    ['/', ['Sua ID']],
+    ['/register', ['Nome da ONG', 'E-mail', 'WhatsApp', 'Cidade', 'UF']],
+    ['/incidents/new', ['Título do caso', 'Descrição', 'Valor em reais']],
+  ])('should name every field of %s for screen readers', (path, labels) => {
+    renderAppAt(path);
+
+    expect(screen.getAllByRole('textbox').map(field => field.getAttribute('aria-label'))).toEqual(labels);
+  });
+
   it('should show the logon page on /', () => {
     renderAppAt('/');
 

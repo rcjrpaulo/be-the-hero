@@ -54,13 +54,35 @@ export default function Register() {
         </section>
 
         <form onSubmit={handlerRegister}>
-          <input placeholder="Nome da ONG" value={name} onChange={e => setName(e.target.value)} />
-          <input type="email" placeholder="E-mail" value={email} onChange={e => setEmail(e.target.value)} />
-          <input placeholder="WhatsApp" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} />
+          <input
+            aria-label="Nome da ONG"
+            placeholder="Nome da ONG"
+            value={name}
+            onChange={e => setName(e.target.value)}
+          />
+          <input
+            type="email"
+            aria-label="E-mail"
+            placeholder="E-mail"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+          />
+          <input
+            aria-label="WhatsApp"
+            placeholder="WhatsApp"
+            value={whatsapp}
+            onChange={e => setWhatsapp(e.target.value)}
+          />
 
           <div className="input-group">
-            <input placeholder="Cidade" value={city} onChange={e => setCity(e.target.value)} />
-            <input placeholder="UF" style={{ width: 80 }} value={uf} onChange={e => setUf(e.target.value)} />
+            <input aria-label="Cidade" placeholder="Cidade" value={city} onChange={e => setCity(e.target.value)} />
+            <input
+              aria-label="UF"
+              placeholder="UF"
+              style={{ width: 80 }}
+              value={uf}
+              onChange={e => setUf(e.target.value)}
+            />
           </div>
 
           <button className="button" type="submit">

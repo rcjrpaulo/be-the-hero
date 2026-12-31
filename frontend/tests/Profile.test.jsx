@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 
 import Profile from '../src/pages/Profile';
 import api from '../src/services/api';
@@ -62,6 +63,30 @@ describe('Profile', () => {
     expect(cards).toHaveLength(2);
     expect(text(cards[0])).toBe('CASO:Cadelinha atropeladaDESCRIÇÃO:Precisa de cirurgiaVALOR:R$ 120,00');
     expect(text(cards[1])).toBe('CASO:Gatinho doenteDESCRIÇÃO:Precisa de remédioVALOR:R$ 80,50');
+  });
+
+  it('should give every icon button a name for screen readers', async () => {
+    await renderProfile();
+
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Apagar o caso Cadelinha atropelada' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Apagar o caso Gatinho doente' })).toBeTruthy();
+  });
+
+  it('should ignore the incidents of an ONG that is no longer the logged one', async () => {
+    let answerOldRequest;
+    api.get.mockReturnValueOnce(new Promise(resolve => (answerOldRequest = resolve)));
+
+    const { rerender } = render(<Profile />, { wrapper: MemoryRouter });
+    localStorage.setItem('ongId', 'def67890');
+    api.get.mockResolvedValue({ data: [incidents[1]] });
+    rerender(<Profile />);
+    await screen.findByText('Gatinho doente');
+
+    await act(async () => answerOldRequest({ data: [incidents[0]] }));
+
+    expect(screen.getByText('Gatinho doente')).toBeTruthy();
+    expect(screen.queryByText('Cadelinha atropelada')).toBeNull();
   });
 
   it('should show an empty list when the ONG has no incidents', async () => {
