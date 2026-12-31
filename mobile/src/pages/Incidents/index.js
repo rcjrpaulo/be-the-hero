@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import {Text, View, FlatList, Image, TouchableOpacity} from 'react-native';
+import { Text, View, FlatList, Image, TouchableOpacity } from 'react-native';
 import api from '../../services/api';
 
 import logoImg from '../../assets/logo.png';
@@ -9,90 +9,87 @@ import logoImg from '../../assets/logo.png';
 import styles from './styles';
 
 export default function Incidents() {
-    const router = useRouter();
+  const router = useRouter();
 
-    const [incidents, setIncidents] = useState([]);
-    const [total, setTotal] = useState(0);
-    const [page, setPage] = useState(1);
-    const [loading, setLoading] = useState(false);
+  const [incidents, setIncidents] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
 
-    function navigateToDetail(incident) {
-        router.push({ pathname: '/detail', params: incident });
+  function navigateToDetail(incident) {
+    router.push({ pathname: '/detail', params: incident });
+  }
+
+  async function loadIncidents() {
+    if (loading) {
+      return;
     }
 
-    async function loadIncidents() {
-        if (loading) {
-            return;
-        }
-
-        if (total > 0 && incidents.length == total) {
-            return;
-        }
-
-        setLoading(true);
-
-        try {
-            const response = await api.get('incidents', {
-                params: { page }
-            });
-
-            setIncidents([...incidents, ...response.data]);
-            setTotal(response.headers['x-total-count']);
-            setPage(page + 1)
-        } catch (error) {
-            console.warn('Não foi possível carregar os casos', error);
-        } finally {
-            setLoading(false);
-        }
+    if (total > 0 && incidents.length == total) {
+      return;
     }
 
-    useEffect(() => {
-        loadIncidents();
-    }, []);
+    setLoading(true);
 
-    return (
-        <View testID="incidents-screen" style={styles.container}>
-            <View testID="incidents-header" style={styles.header}>
-                <Image source={logoImg}/>
-                <Text style={styles.headerText}>
-                    Total de <Text style={styles.headerTextBold}>{total} casos</Text>.
-                </Text>
-            </View>
+    try {
+      const response = await api.get('incidents', {
+        params: { page },
+      });
 
-            <Text style={styles.title}>Bem-vindo!</Text>
-            <Text style={styles.description}>Escolha um dos casos abaixo e salve o dia</Text>
+      setIncidents([...incidents, ...response.data]);
+      setTotal(response.headers['x-total-count']);
+      setPage(page + 1);
+    } catch (error) {
+      console.warn('Não foi possível carregar os casos', error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
-            <FlatList
-                testID="incident-list"
-                style={styles.incidentList}
-                keyExtractor={incident => String(incident.id)}
-                // showsVerticalScrollIndicator={false}
-                onEndReached={loadIncidents}
-                onEndReachedThreshold={0.2}
-                data={incidents}
-                renderItem={({ item: incident }) => (
-                    <View style={styles.incident}>
-                        <Text style={styles.incidentProperty}>ONG:</Text>
-                        <Text style={styles.incidentValue}>{incident.name}</Text>
+  useEffect(() => {
+    loadIncidents();
+  }, []);
 
-                        <Text style={styles.incidentProperty}>CASO:</Text>
-                        <Text style={styles.incidentValue}>{incident.title}</Text>
+  return (
+    <View testID="incidents-screen" style={styles.container}>
+      <View testID="incidents-header" style={styles.header}>
+        <Image source={logoImg} />
+        <Text style={styles.headerText}>
+          Total de <Text style={styles.headerTextBold}>{total} casos</Text>.
+        </Text>
+      </View>
 
-                        <Text style={styles.incidentProperty}>VALOR:</Text>
-                        <Text style={styles.incidentValue}>{Intl.NumberFormat(
-                            'pt-BR',
-                            { style: 'currency', currency: 'BRL'}).format(incident.value)}</Text>
+      <Text style={styles.title}>Bem-vindo!</Text>
+      <Text style={styles.description}>Escolha um dos casos abaixo e salve o dia</Text>
 
-                        <TouchableOpacity
-                            style={styles.detailsButton}
-                            onPress={() => navigateToDetail(incident)}
-                        >
-                            <Text style={styles.detailsButtonText}>Ver mais detalhes</Text>
-                            <Feather name="arrow-right" size={16} color="#E02041" />
-                        </TouchableOpacity>
-                    </View>
-                )}
-            />
-        </View>
-    );
-};
+      <FlatList
+        testID="incident-list"
+        style={styles.incidentList}
+        keyExtractor={incident => String(incident.id)}
+        // showsVerticalScrollIndicator={false}
+        onEndReached={loadIncidents}
+        onEndReachedThreshold={0.2}
+        data={incidents}
+        renderItem={({ item: incident }) => (
+          <View style={styles.incident}>
+            <Text style={styles.incidentProperty}>ONG:</Text>
+            <Text style={styles.incidentValue}>{incident.name}</Text>
+
+            <Text style={styles.incidentProperty}>CASO:</Text>
+            <Text style={styles.incidentValue}>{incident.title}</Text>
+
+            <Text style={styles.incidentProperty}>VALOR:</Text>
+            <Text style={styles.incidentValue}>
+              {Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(incident.value)}
+            </Text>
+
+            <TouchableOpacity style={styles.detailsButton} onPress={() => navigateToDetail(incident)}>
+              <Text style={styles.detailsButtonText}>Ver mais detalhes</Text>
+              <Feather name="arrow-right" size={16} color="#E02041" />
+            </TouchableOpacity>
+          </View>
+        )}
+      />
+    </View>
+  );
+}

@@ -7,57 +7,57 @@ import api from '../src/services/api';
 vi.mock('../src/services/api', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }));
 
 function renderAppAt(path) {
-    window.history.pushState({}, '', path);
+  window.history.pushState({}, '', path);
 
-    return render(<App />);
+  return render(<App />);
 }
 
 describe('Routes', () => {
-    beforeEach(() => {
-        localStorage.clear();
-        api.get.mockResolvedValue({ data: [] });
-    });
+  beforeEach(() => {
+    localStorage.clear();
+    api.get.mockResolvedValue({ data: [] });
+  });
 
-    afterEach(() => {
-        cleanup();
-        vi.clearAllMocks();
-    });
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
 
-    it('should show the logon page on /', () => {
-        renderAppAt('/');
+  it('should show the logon page on /', () => {
+    renderAppAt('/');
 
-        expect(screen.getByRole('heading', { name: 'Faça seu logon' })).toBeTruthy();
-    });
+    expect(screen.getByRole('heading', { name: 'Faça seu logon' })).toBeTruthy();
+  });
 
-    it('should show the register page on /register', () => {
-        renderAppAt('/register');
+  it('should show the register page on /register', () => {
+    renderAppAt('/register');
 
-        expect(screen.getByRole('heading', { name: 'Cadastro' })).toBeTruthy();
-    });
+    expect(screen.getByRole('heading', { name: 'Cadastro' })).toBeTruthy();
+  });
 
-    it('should show the profile page on /profile', async () => {
-        localStorage.setItem('ongId', 'abc12345');
-        localStorage.setItem('ongName', 'APAD');
+  it('should show the profile page on /profile', async () => {
+    localStorage.setItem('ongId', 'abc12345');
+    localStorage.setItem('ongName', 'APAD');
 
-        renderAppAt('/profile');
+    renderAppAt('/profile');
 
-        expect(await screen.findByRole('heading', { name: 'Casos Cadastrados' })).toBeTruthy();
-        expect(api.get).toHaveBeenCalledWith('profile', { headers: { Authorization: 'abc12345' } });
-    });
+    expect(await screen.findByRole('heading', { name: 'Casos Cadastrados' })).toBeTruthy();
+    expect(api.get).toHaveBeenCalledWith('profile', { headers: { Authorization: 'abc12345' } });
+  });
 
-    it('should show the new incident page on /incidents/new', () => {
-        renderAppAt('/incidents/new');
+  it('should show the new incident page on /incidents/new', () => {
+    renderAppAt('/incidents/new');
 
-        expect(screen.getByRole('heading', { name: 'Cadastrar novo caso' })).toBeTruthy();
-    });
+    expect(screen.getByRole('heading', { name: 'Cadastrar novo caso' })).toBeTruthy();
+  });
 
-    it('should show nothing on an unknown address', () => {
-        vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('should show nothing on an unknown address', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-        const { container } = renderAppAt('/unknown');
+    const { container } = renderAppAt('/unknown');
 
-        expect(container.innerHTML).toBe('');
+    expect(container.innerHTML).toBe('');
 
-        vi.restoreAllMocks();
-    });
+    vi.restoreAllMocks();
+  });
 });

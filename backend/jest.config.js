@@ -1,15 +1,15 @@
 module.exports = {
   clearMocks: true,
-  testEnvironment: "node",
+  testEnvironment: 'node',
 
   // Cobertura sempre ligada: `npm test` falha se ficar abaixo de 99%.
   collectCoverage: true,
-  coverageReporters: ["text"],
+  coverageReporters: ['text'],
   collectCoverageFrom: [
-    "src/**/*.js",
+    'src/**/*.js',
     // Fora da cobertura (nao sao regra de negocio):
-    "!src/database/migrations/**", // esquema do banco, roda em todo teste de integracao
-    "!src/server.js", // so chama app.listen()
+    '!src/database/migrations/**', // esquema do banco, roda em todo teste de integracao
+    '!src/server.js', // so chama app.listen()
   ],
   coverageThreshold: {
     global: {
