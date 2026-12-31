@@ -33,7 +33,12 @@ export default function Detail() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Image source={logoImg} />
-        <TouchableOpacity testID="back-button" onPress={navigateBack}>
+        <TouchableOpacity
+          testID="back-button"
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+          onPress={navigateBack}
+        >
           <Feather name="arrow-left" size={28} color="#E82041" />
         </TouchableOpacity>
       </View>

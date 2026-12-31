@@ -136,6 +136,21 @@ describe('lista de casos', () => {
     expect(await screen.findByText('Caso 5')).toBeOnTheScreen();
   });
 
+  it('dois avisos de fim de lista no mesmo instante buscam a página uma vez só', async () => {
+    api.get.mockResolvedValueOnce(makePage(firstPage, 7)).mockResolvedValueOnce(makePage(secondPage, 7));
+
+    await openApp();
+    await screen.findByText('Caso 5');
+    const { onEndReached } = screen.getByTestId('incident-list').props;
+    await act(async () => {
+      onEndReached();
+      onEndReached();
+    });
+
+    expect(await screen.findAllByText('Ver mais detalhes')).toHaveLength(7);
+    expect(api.get).toHaveBeenCalledTimes(2);
+  });
+
   it('depois de uma falha do backend, tenta de novo a mesma página', async () => {
     const failure = new Error('Network Error');
     api.get.mockRejectedValueOnce(failure).mockResolvedValueOnce(makePage(firstPage, 7));
@@ -223,6 +238,12 @@ describe('detalhe do caso', () => {
       recipients: ['contato@patas.org'],
       body: message,
     });
+  });
+
+  it('a seta tem nome para o leitor de tela', async () => {
+    await openDetail(incident);
+
+    expect(screen.getByRole('button', { name: 'Voltar' })).toBeOnTheScreen();
   });
 
   it('volta para a lista ao tocar na seta', async () => {

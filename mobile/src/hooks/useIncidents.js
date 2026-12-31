@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import api from '../services/api';
 
@@ -6,41 +6,42 @@ import api from '../services/api';
 export default function useIncidents() {
   const [incidents, setIncidents] = useState([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(false);
 
-  async function loadIncidents() {
-    if (loading) {
+  // Controle da busca, que a tela não mostra. Em ref, vale na hora: duas chamadas seguidas não buscam em dobro.
+  const paging = useRef({ page: 1, loaded: 0, loading: false, finished: false });
+
+  const loadIncidents = useCallback(async () => {
+    const current = paging.current;
+
+    if (current.loading || current.finished) {
       return;
     }
 
-    // O total vem do cabeçalho X-Total-Count, por isso chega como texto.
-    if (total > 0 && incidents.length === Number(total)) {
-      return;
-    }
-
-    setLoading(true);
+    current.loading = true;
 
     try {
       const response = await api.get('incidents', {
-        params: { page },
+        params: { page: current.page },
       });
+      // Vem de um cabeçalho, por isso chega como texto.
+      const totalCount = response.headers['x-total-count'];
 
-      setIncidents([...incidents, ...response.data]);
-      setTotal(response.headers['x-total-count']);
-      setPage(page + 1);
+      setIncidents(loaded => [...loaded, ...response.data]);
+      setTotal(totalCount);
+
+      current.page += 1;
+      current.loaded += response.data.length;
+      current.finished = totalCount > 0 && current.loaded === Number(totalCount);
     } catch (error) {
       console.warn('Não foi possível carregar os casos', error);
     } finally {
-      setLoading(false);
+      current.loading = false;
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadIncidents();
-    // Só na montagem: as próximas páginas são pedidas pela lista (onEndReached).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [loadIncidents]);
 
   return { incidents, total, loadIncidents };
 }

@@ -34,10 +34,9 @@ export default [
   },
   { files: ['backend/**/*.js'], languageOptions: { sourceType: 'commonjs' } },
   {
+    ...reactHooks.configs.flat.recommended,
     files: ['frontend/**/*.{js,jsx}', 'mobile/**/*.js'],
     languageOptions: { ...jsx, globals: { ...globals.browser } },
-    plugins: { 'react-hooks': reactHooks },
-    rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'error' },
   },
   {
     files: ['frontend/src/**/*.jsx'],
