@@ -1,54 +1,21 @@
-import { useState, useEffect } from 'react';
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Text, View, FlatList, Image, TouchableOpacity } from 'react-native';
-import api from '../../services/api';
 
 import logoImg from '../../assets/logo.png';
+import useIncidents from '../../hooks/useIncidents';
+import formatCurrency from '../../utils/formatCurrency';
 
 import styles from './styles';
 
 export default function Incidents() {
   const router = useRouter();
 
-  const [incidents, setIncidents] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const { incidents, total, loadIncidents } = useIncidents();
 
   function navigateToDetail(incident) {
     router.push({ pathname: '/detail', params: incident });
   }
-
-  async function loadIncidents() {
-    if (loading) {
-      return;
-    }
-
-    if (total > 0 && incidents.length == total) {
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const response = await api.get('incidents', {
-        params: { page },
-      });
-
-      setIncidents([...incidents, ...response.data]);
-      setTotal(response.headers['x-total-count']);
-      setPage(page + 1);
-    } catch (error) {
-      console.warn('Não foi possível carregar os casos', error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    loadIncidents();
-  }, []);
 
   return (
     <View testID="incidents-screen" style={styles.container}>
@@ -79,9 +46,7 @@ export default function Incidents() {
             <Text style={styles.incidentValue}>{incident.title}</Text>
 
             <Text style={styles.incidentProperty}>VALOR:</Text>
-            <Text style={styles.incidentValue}>
-              {Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(incident.value)}
-            </Text>
+            <Text style={styles.incidentValue}>{formatCurrency(incident.value)}</Text>
 
             <TouchableOpacity style={styles.detailsButton} onPress={() => navigateToDetail(incident)}>
               <Text style={styles.detailsButtonText}>Ver mais detalhes</Text>

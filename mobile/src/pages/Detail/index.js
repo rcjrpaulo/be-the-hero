@@ -6,11 +6,12 @@ import { View, Text, TouchableOpacity, Image, Linking } from 'react-native';
 
 import styles from './styles';
 import logoImg from '../../assets/logo.png';
+import formatCurrency from '../../utils/formatCurrency';
 
 export default function Detail() {
   const router = useRouter();
   const incident = useLocalSearchParams();
-  const message = `Olá ${incident.name}, estou entrando em contato pois gostaria de ajudar no caso "${incident.title}" com o valor de ${Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(incident.value)}`;
+  const message = `Olá ${incident.name}, estou entrando em contato pois gostaria de ajudar no caso "${incident.title}" com o valor de ${formatCurrency(incident.value)}`;
 
   function navigateBack() {
     router.back();
@@ -47,9 +48,7 @@ export default function Detail() {
         <Text style={styles.incidentValue}>{incident.title}</Text>
 
         <Text style={styles.incidentProperty}>VALOR:</Text>
-        <Text style={styles.incidentValue}>
-          {Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(incident.value)}
-        </Text>
+        <Text style={styles.incidentValue}>{formatCurrency(incident.value)}</Text>
       </View>
 
       <View style={styles.contactBox}>
