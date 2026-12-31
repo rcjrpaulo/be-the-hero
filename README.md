@@ -22,7 +22,7 @@ Prints do projeto rodando localmente, com dados fictícios. As do app foram tira
 | Pasta | O que é | Stack |
 | --- | --- | --- |
 | `backend/` | API REST | Node 24, Express 5, Knex 3, SQLite (`sqlite3`), celebrate/Joi, Jest + Supertest |
-| `frontend/` | Site usado pela ONG | React 19, Vite 8, React Router 8, Axios, Vitest + Testing Library, oxlint |
+| `frontend/` | Site usado pela ONG | React 19, Vite 8, React Router 8, Axios, Vitest + Testing Library |
 | `mobile/` | App usado por quem quer ajudar | React Native (Expo) |
 
 ## Como rodar
@@ -50,7 +50,7 @@ npm start         # abre em http://localhost:3000
 
 O site chama a API em `http://localhost:3333`. Para mudar, copie `.env.example` para `.env` e troque
 `VITE_API_URL`. Outros comandos: `npm run build` (gera `dist/`), `npm run preview` (serve o build) e
-`npm run lint`.
+`npm run lint` (precisa das ferramentas da raiz; veja [Desenvolvimento](#desenvolvimento)).
 
 ### Mobile
 
@@ -66,10 +66,12 @@ npx expo start
 ```bash
 cd backend && npm test    # Jest + Supertest, banco SQLite em memória, novo a cada teste
 cd frontend && npm test   # Vitest + Testing Library, com a API simulada
+cd mobile && npm test     # Jest + Testing Library, com o app inteiro e a API simulada
 ```
 
-Os dois comandos já medem a cobertura e **falham se ela ficar abaixo de 99%** (linhas, funções,
-desvios e instruções). Os limites ficam em `backend/jest.config.js` e `frontend/vite.config.js`.
+Os três comandos já medem a cobertura e **falham se ela ficar abaixo de 99%** (linhas, funções,
+desvios e instruções). Os limites ficam em `backend/jest.config.js`, `frontend/vite.config.js` e no
+campo `jest` de `mobile/package.json`. Para rodar os três de uma vez: `npm test` na raiz.
 
 Ficam fora da conta de cobertura, só no backend, porque não são regra de negócio:
 
@@ -77,7 +79,22 @@ Ficam fora da conta de cobertura, só no backend, porque não são regra de neg�
 - `src/server.js` — só chama `app.listen()`;
 - `knexfile.js` — só configuração (fica fora de `src/`).
 
-No frontend nada foi excluído.
+No frontend e no mobile nada foi excluído.
+
+## Desenvolvimento
+
+A raiz tem só as ferramentas (ESLint, Prettier e os hooks do Git); os três pacotes continuam independentes.
+
+```bash
+npm install && npm run install:all   # ferramentas + dependências dos três pacotes
+npm run lint                         # ESLint nos três (lint:fix conserta o que der)
+npm run format:check                 # Prettier (format aplica)
+npm test                             # testes e cobertura dos três
+npm run build                        # build do site
+```
+
+Os commits seguem Conventional Commits, por exemplo `fix(mobile): ...`. A estrutura do código, as
+regras do repositório e os guias para agentes de IA estão no [AGENTS.md](AGENTS.md).
 
 ## Dependências com versão forçada
 
