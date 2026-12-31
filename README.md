@@ -1,5 +1,7 @@
 # Be The Hero
 
+[![CI](https://github.com/rcjrpaulo/be-the-hero/actions/workflows/ci.yml/badge.svg)](https://github.com/rcjrpaulo/be-the-hero/actions/workflows/ci.yml)
+
 Projeto da **Semana Omnistack 11** da Rocketseat, feito em 2020 como estudo. Ele liga ONGs a pessoas
 que querem ajudar: a ONG cadastra seus casos (por exemplo, um animal que precisa de cirurgia) e
 qualquer pessoa pode ver os casos e entrar em contato.
@@ -24,6 +26,24 @@ Prints do projeto rodando localmente, com dados fictícios. As do app foram tira
 | `backend/` | API REST | Node 24, Express 5, Knex 3, SQLite (`sqlite3`), celebrate/Joi, Jest + Supertest |
 | `frontend/` | Site usado pela ONG | React 19, Vite 8, React Router 8, Axios, Vitest + Testing Library |
 | `mobile/` | App usado por quem quer ajudar | React Native (Expo) |
+
+## Destaques técnicos
+
+- **Testes que passam pela aplicação de verdade:** a API é chamada por HTTP com o SQLite em memória, e o app abre
+  inteiro pelo Expo Router. Cobertura mínima de 99% exigida nos três pacotes.
+- **Entrada validada antes do controller** (celebrate/Joi): dado inválido vira 400 dizendo o campo errado.
+- **Paginação do app isolada num hook** (`mobile/src/hooks/useIncidents.js`), sem busca dobrada e com nova tentativa
+  depois de falha.
+- **Acessibilidade:** campos e botões só com ícone têm nome para leitores de tela.
+- **Uma régua só** de lint, formatação e hooks de commit para os três pacotes, repetida no CI.
+
+## Decisões de arquitetura
+
+- São três pacotes independentes, cada um com o seu lock: o site e o app só dependem do contrato HTTP.
+- Controllers falam direto com o Knex. O projeto é pequeno e uma camada a mais só repassaria chamadas.
+- O login só com o ID da ONG é o do curso e **não serve para produção** (veja [AGENTS.md](AGENTS.md#segurança)).
+
+Mais detalhes em [docs/agents/architecture.md](docs/agents/architecture.md).
 
 ## Como rodar
 

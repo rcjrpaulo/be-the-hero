@@ -64,6 +64,7 @@ O app em aparelho precisa de `EXPO_PUBLIC_API_URL` com o IP do computador.
 
 - Um `eslint.config.mjs` e um `.prettierrc` na raiz valem para os três. Limites: 400 linhas por arquivo, 80 por função,
   complexidade 15. Não desligue regra para passar: divida o código.
+- `frontend/` e `mobile/` usam as regras recomendadas do `eslint-plugin-react-hooks`.
 - Em `src/`, `console.log` é erro; `console.warn` e `console.error` são aceitos para registrar falha da API.
 - Husky: `commit-msg` exige Conventional Commits, `pre-commit` roda lint-staged, `pre-push` roda lint e cobertura.
 
@@ -78,6 +79,7 @@ O app em aparelho precisa de `EXPO_PUBLIC_API_URL` com o IP do computador.
 
 - **Não há senha:** o ID da ONG é a credencial, e `GET /ongs` e `GET /incidents` devolvem esse ID a qualquer pessoa.
   É o desenho do curso. Não use com dados reais nem publique a API sem trocar a autenticação.
+- Antes de publicar também faltariam limite de requisições, cabeçalhos de segurança e origem restrita no CORS.
 - `.env` não é versionado; só os `.env.example`. Tudo que começa com `VITE_` ou `EXPO_PUBLIC_` vai para o pacote
   público: nunca ponha segredo ali.
 - Testes e prints usam ONGs e contatos fictícios.

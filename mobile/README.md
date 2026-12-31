@@ -37,8 +37,8 @@ Lista de casos (`src/pages/Incidents/index.js`; a busca fica em `src/hooks/useIn
 2. O total de casos vem do cabeçalho `X-Total-Count` da resposta e aparece no topo: "Total de N casos" (`setTotal`). Antes da primeira resposta o total é 0.
 3. Cada caso mostra o nome da ONG, o título e o valor em reais, no formato brasileiro, por exemplo `R$ 1.234,50` (`src/utils/formatCurrency.js`).
 4. Quando a pessoa chega perto do fim da lista (faltando 20% — `onEndReachedThreshold={0.2}`), o app busca a página seguinte e junta os casos novos aos que já estavam na tela (`onEndReached` → `loadIncidents`).
-5. O app não faz duas buscas ao mesmo tempo: enquanto uma busca não termina, novos pedidos são ignorados (`if (loading) return`).
-6. Quando a quantidade de casos na tela é igual ao total, o app para de buscar (`incidents.length === Number(total)`).
+5. O app não faz duas buscas ao mesmo tempo: enquanto uma busca não termina, novos pedidos são ignorados (`paging.current.loading`).
+6. Quando a quantidade de casos na tela é igual ao total, o app para de buscar (`paging.current.finished`).
 7. Se a busca falhar (backend fora do ar, sem rede), a lista fica como estava, um aviso vai para o console e a mesma página é tentada de novo na próxima vez que a lista pedir mais casos (`catch`/`finally` em `loadIncidents`).
 8. "Ver mais detalhes" abre a tela de detalhe levando os dados do caso e da ONG (`navigateToDetail` → `router.push('/detail')`).
 
