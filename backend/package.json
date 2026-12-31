@@ -31,5 +31,11 @@
   "allowScripts": {
     "sqlite3@6.0.1": true,
     "@parcel/watcher": false
+  },
+  "overrides": {
+    "tar": "^8.2.3",
+    "minimatch@>=7": "^11.0.31",
+    "glob@>=9": "^15.0.20",
+    "test-exclude@>=7": "^8.0.0"
   }
 }

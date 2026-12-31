@@ -79,6 +79,13 @@ Ficam fora da conta de cobertura, só no backend, porque não são regra de neg�
 
 No frontend nada foi excluído.
 
+## Dependências com versão forçada
+
+O campo `overrides` do `package.json` de `backend/` e `mobile/` troca pacotes indiretos com falha de
+segurança conhecida por versões corrigidas, porque o pacote que os usa ainda pede a versão antiga.
+Confira com `npm audit`. Quando o `sqlite3`, o `jest` e o `expo` pedirem as versões novas sozinhos, o
+campo pode sair.
+
 ## Regras de negócio
 
 Entre parênteses está o arquivo onde a regra está no código.

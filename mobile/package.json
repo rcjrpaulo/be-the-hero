@@ -51,5 +51,11 @@
     ],
     "testTimeout": 30000
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "minimatch@>=7": "^11.0.31",
+    "glob@>=9": "^15.0.20",
+    "test-exclude@>=7": "^8.0.0",
+    "parse5@>=7": "^8.1.1"
+  }
 }
