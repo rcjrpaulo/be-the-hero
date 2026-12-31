@@ -11,6 +11,12 @@ describe('App', () => {
     expect(response.headers['access-control-allow-origin']).toBe('*');
   });
 
+  it('should not reveal the server technology', async () => {
+    const response = await request(app).get('/ongs-that-do-not-exist');
+
+    expect(response.headers).not.toHaveProperty('x-powered-by');
+  });
+
   it('should answer 404 for unknown routes', async () => {
     const response = await request(app).get('/unknown');
 
