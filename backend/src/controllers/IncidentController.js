@@ -10,7 +10,18 @@ module.exports = {
       .join('ongs', 'ongs.id', '=', 'incidents.ong_id')
       .limit(5)
       .offset((page - 1) * 5)
-      .select('incidents.*', 'ongs.name', 'ongs.email', 'ongs.whatsapp', 'ongs.city', 'ongs.uf');
+      // Sem o ong_id: ele é o login da ONG, e esta lista é pública.
+      .select(
+        'incidents.id',
+        'incidents.title',
+        'incidents.description',
+        'incidents.value',
+        'ongs.name',
+        'ongs.email',
+        'ongs.whatsapp',
+        'ongs.city',
+        'ongs.uf'
+      );
 
     response.header('X-Total-Count', count['count(*)']);
 

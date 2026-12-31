@@ -77,8 +77,8 @@ O app em aparelho precisa de `EXPO_PUBLIC_API_URL` com o IP do computador.
 
 ## Segurança
 
-- **Não há senha:** o ID da ONG é a credencial, e `GET /ongs` e `GET /incidents` devolvem esse ID a qualquer pessoa.
-  É o desenho do curso. Não use com dados reais nem publique a API sem trocar a autenticação.
+- **Não há senha:** o ID da ONG é a credencial. Por isso as listas públicas (`GET /ongs` e `GET /incidents`) não o
+  devolvem; há teste. É o desenho do curso: não use com dados reais sem trocar a autenticação.
 - Antes de publicar também faltariam limite de requisições, cabeçalhos de segurança e origem restrita no CORS.
 - `.env` não é versionado; só os `.env.example`. Tudo que começa com `VITE_` ou `EXPO_PUBLIC_` vai para o pacote
   público: nunca ponha segredo ali.

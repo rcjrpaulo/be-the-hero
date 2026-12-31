@@ -43,13 +43,21 @@ describe('ONG', () => {
     expect(empty.status).toBe(200);
     expect(empty.body).toEqual([]);
 
+    await request(app).post('/ongs').send(ongData);
+
+    const response = await request(app).get('/ongs');
+
+    expect(response.body).toEqual([ongData]);
+  });
+
+  it('should not expose the ID in the public list, because it is the login', async () => {
     const {
       body: { id },
     } = await request(app).post('/ongs').send(ongData);
 
     const response = await request(app).get('/ongs');
 
-    expect(response.body).toEqual([{ id, ...ongData }]);
+    expect(response.text).not.toContain(id);
   });
 
   describe('validation', () => {

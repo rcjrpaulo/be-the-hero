@@ -105,7 +105,6 @@ describe('Incident', () => {
           title: incidentData.title,
           description: incidentData.description,
           value: '120',
-          ong_id: ongId,
           name: ongData.name,
           email: ongData.email,
           whatsapp: ongData.whatsapp,
@@ -113,6 +112,14 @@ describe('Incident', () => {
           uf: ongData.uf,
         },
       ]);
+    });
+
+    it('should not expose the ID of the ONG, because it is the login', async () => {
+      await createIncident(ongId);
+
+      const response = await request(app).get('/incidents');
+
+      expect(response.text).not.toContain(ongId);
     });
 
     it('should list incidents of every ONG', async () => {

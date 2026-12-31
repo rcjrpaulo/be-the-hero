@@ -4,7 +4,6 @@ export function makeIncident(id, overrides = {}) {
     title: `Caso ${id}`,
     description: `Descrição do caso ${id}`,
     value: 120,
-    ong_id: 'a1b2c3d4',
     name: 'APAD',
     email: 'contato@apad.com.br',
     whatsapp: '5547999999999',

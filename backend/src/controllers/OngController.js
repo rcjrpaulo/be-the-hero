@@ -4,7 +4,8 @@ const connection = require('../database/connection');
 
 module.exports = {
   async index(request, response) {
-    const ongs = await connection('ongs').select('*');
+    // Sem o id: ele é o login da ONG, e esta lista é pública.
+    const ongs = await connection('ongs').select('name', 'email', 'whatsapp', 'city', 'uf');
 
     return response.json(ongs);
   },
