@@ -46,7 +46,7 @@ module.exports = {
       return response.status(404).json({ error: 'Incident not found.' });
     }
 
-    if (incident.ong_id != ong_id) {
+    if (incident.ong_id !== ong_id) {
       return response.status(401).json({ error: 'Operation not permitted.' });
     }
 
