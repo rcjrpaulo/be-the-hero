@@ -1,9 +1,9 @@
-# Gerados e instalados
+# Generated and installed
 **/node_modules/
 **/coverage/
 **/dist/
 **/.expo/
 **/package-lock.json
 
-# Textos são formatados à mão
+# Prose is formatted by hand
 *.md

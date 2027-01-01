@@ -1,4 +1,4 @@
-// Um linter só para os três pacotes: backend (CommonJS), frontend (React + Vite) e mobile (Expo).
+// A single linter for the three packages: backend (CommonJS), frontend (React + Vite) and mobile (Expo).
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -28,7 +28,7 @@ export default [
     },
   },
   {
-    // warn e error ficam liberados: as telas registram neles a falha da API.
+    // warn and error are allowed: the screens use them to log API failures.
     files: ['*/src/**'],
     rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] },
   },

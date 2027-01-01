@@ -12,12 +12,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verificar:
-    name: Lint, testes e build
+  check:
+    name: Lint, tests and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # Actions oficiais presas ao commit da versão (o Dependabot atualiza).
+      # Official actions pinned to the commit of the version (Dependabot updates them).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -27,12 +27,12 @@ jobs:
           cache: npm
           cache-dependency-path: '**/package-lock.json'
       - run: npm ci --ignore-scripts
-      # Sem --ignore-scripts: o sqlite3 baixa o binário dele na instalação.
+      # Without --ignore-scripts: sqlite3 downloads its binary during the install.
       - run: npm run install:all
       - run: npm run lint
       - run: npm run format:check
       - run: npm run coverage
       - run: npm run build
-      - name: Empacotar o app
+      - name: Bundle the app
         run: npx expo export
         working-directory: mobile

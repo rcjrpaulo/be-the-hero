@@ -1,7 +1,7 @@
-# dependencias
+# dependencies
 node_modules/
 
-# IDE / sistema
+# IDE / system
 .idea/
 .vscode/
 .DS_Store
@@ -9,12 +9,12 @@ node_modules/
 # logs
 *.log
 
-# variaveis de ambiente locais (os .env.example ficam no repositorio)
+# local environment variables (the .env.example files stay in the repository)
 .env
 .env.local
 .env.*.local
 
-# banco de dados local, cobertura de testes e builds
+# local database, test coverage and builds
 *.sqlite
 *.sqlite-journal
 coverage/

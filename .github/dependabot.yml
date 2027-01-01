@@ -8,7 +8,7 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
-  # O Expo fixa a versão dos pacotes dele: sobem juntos, num PR só.
+  # Expo pins the version of its own packages: they are upgraded together, in a single PR.
   - package-ecosystem: npm
     directory: /mobile
     schedule:

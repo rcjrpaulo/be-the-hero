@@ -1,7 +1,7 @@
 {
   "name": "be-the-hero",
   "private": true,
-  "description": "Ferramentas de desenvolvimento dos três pacotes (backend, frontend e mobile)",
+  "description": "Development tools for the three packages (backend, frontend and mobile)",
   "engines": {
     "node": ">=24"
   },
