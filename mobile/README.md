@@ -1,67 +1,67 @@
-# Be The Hero — app mobile
+# Be The Hero — mobile app
 
-App do herói: mostra os casos cadastrados pelas ONGs e deixa a pessoa entrar em contato com a ONG por WhatsApp ou e-mail.
-Feito com Expo SDK 58 (React Native 0.88, React 19) e Expo Router.
+The helper's app: it shows the incidents registered by the NGOs and lets the person contact the NGO by WhatsApp or e-mail.
+Built with Expo SDK 58 (React Native 0.88, React 19) and Expo Router.
 
-## Como rodar
+## How to run
 
-Precisa de Node 22.13+ ou 24.3+ e do backend (`../backend`) rodando na porta 3333.
+It needs Node 22.13+ or 24.3+ and the backend (`../backend`) running on port 3333.
 
 ```bash
 npm install
-cp .env.example .env   # ajuste EXPO_PUBLIC_API_URL para o endereço do backend
-npm start              # depois: "a" (Android), "i" (iOS) ou "w" (web)
+cp .env.example .env   # set EXPO_PUBLIC_API_URL to the address of the backend
+npm start              # then: "a" (Android), "i" (iOS) or "w" (web)
 ```
 
-`EXPO_PUBLIC_API_URL` é o endereço do backend. Em celular físico use o IP do computador na rede local (ex.: `http://192.168.0.10:3333`); no emulador Android use `http://10.0.2.2:3333`. Sem a variável, o app usa `http://localhost:3333`.
+`EXPO_PUBLIC_API_URL` is the address of the backend. On a physical phone use the computer's IP on the local network (e.g. `http://192.168.0.10:3333`); on the Android emulator use `http://10.0.2.2:3333`. Without the variable, the app uses `http://localhost:3333`.
 
-## Estrutura
+## Structure
 
-| Caminho | O que é |
+| Path | What it is |
 | --- | --- |
-| `src/app/_layout.js` | Navegação em pilha (Expo Router), sem cabeçalho nativo |
-| `src/app/index.js` | Rota `/` → tela de lista de casos |
-| `src/app/detail.js` | Rota `/detail` → tela de detalhe do caso |
-| `src/pages/Incidents` | Tela de lista de casos e seus estilos |
-| `src/pages/Detail` | Tela de detalhe do caso e seus estilos |
-| `src/hooks/useIncidents.js` | Busca paginada dos casos |
-| `src/utils/formatCurrency.js` | Formato em reais |
-| `src/services/api.js` | Cliente HTTP (axios) do backend |
-| `__tests__` | Testes (Jest + Testing Library) |
+| `src/app/_layout.js` | Stack navigation (Expo Router), with no native header |
+| `src/app/index.js` | Route `/` → incident list screen |
+| `src/app/detail.js` | Route `/detail` → incident detail screen |
+| `src/pages/Incidents` | Incident list screen and its styles |
+| `src/pages/Detail` | Incident detail screen and its styles |
+| `src/hooks/useIncidents.js` | Paginated fetch of the incidents |
+| `src/utils/formatCurrency.js` | Formatting in reais |
+| `src/services/api.js` | HTTP client (axios) of the backend |
+| `__tests__` | Tests (Jest + Testing Library) |
 
-## Regras de negócio
+## Business rules
 
-Lista de casos (`src/pages/Incidents/index.js`; a busca fica em `src/hooks/useIncidents.js`):
+Incident list (`src/pages/Incidents/index.js`; the fetching is in `src/hooks/useIncidents.js`):
 
-1. Ao abrir o app, ele busca a primeira página de casos no backend: `GET /incidents?page=1` (`useEffect` → `loadIncidents`). O backend devolve 5 casos por página.
-2. O total de casos vem do cabeçalho `X-Total-Count` da resposta e aparece no topo: "Total de N casos" (`setTotal`). Antes da primeira resposta o total é 0.
-3. Cada caso mostra o nome da ONG, o título e o valor em reais, no formato brasileiro, por exemplo `R$ 1.234,50` (`src/utils/formatCurrency.js`).
-4. Quando a pessoa chega perto do fim da lista (faltando 20% — `onEndReachedThreshold={0.2}`), o app busca a página seguinte e junta os casos novos aos que já estavam na tela (`onEndReached` → `loadIncidents`).
-5. O app não faz duas buscas ao mesmo tempo: enquanto uma busca não termina, novos pedidos são ignorados (`paging.current.loading`).
-6. Quando a quantidade de casos na tela é igual ao total, o app para de buscar (`paging.current.finished`).
-7. Se a busca falhar (backend fora do ar, sem rede), a lista fica como estava, um aviso vai para o console e a mesma página é tentada de novo na próxima vez que a lista pedir mais casos (`catch`/`finally` em `loadIncidents`).
-8. "Ver mais detalhes" abre a tela de detalhe levando os dados do caso e da ONG (`navigateToDetail` → `router.push('/detail')`).
+1. When the app opens, it fetches the first page of incidents from the backend: `GET /incidents?page=1` (`useEffect` → `loadIncidents`). The backend returns 5 incidents per page.
+2. The total number of incidents comes from the `X-Total-Count` header of the response and is shown at the top: "Total de N casos" (`setTotal`). Before the first response the total is 0.
+3. Each incident shows the name of the NGO, the title and the value in reais, in the Brazilian format, for example `R$ 1.234,50` (`src/utils/formatCurrency.js`).
+4. When the person gets near the end of the list (20% left — `onEndReachedThreshold={0.2}`), the app fetches the next page and appends the new incidents to the ones already on the screen (`onEndReached` → `loadIncidents`).
+5. The app does not run two fetches at the same time: while one has not finished, new requests are ignored (`paging.current.loading`).
+6. When the number of incidents on the screen equals the total, the app stops fetching (`paging.current.finished`).
+7. If the fetch fails (backend down, no network), the list stays as it was, a warning goes to the console and the same page is tried again the next time the list asks for more incidents (`catch`/`finally` in `loadIncidents`).
+8. "Ver mais detalhes" opens the detail screen, taking the data of the incident and the NGO along (`navigateToDetail` → `router.push('/detail')`).
 
-Detalhe do caso (`src/pages/Detail/index.js`):
+Incident detail (`src/pages/Detail/index.js`):
 
-9. Mostra a ONG com cidade e UF ("Nome de Cidade/UF"), o título do caso e o valor em reais.
-10. A mensagem de contato é sempre a mesma, só mudam os dados (`message`):
-    `Olá {ONG}, estou entrando em contato pois gostaria de ajudar no caso "{título}" com o valor de {valor em reais}`.
-11. Botão WhatsApp: abre o WhatsApp no número da ONG com a mensagem já escrita (`sendWhatsapp` → `whatsapp://send?phone={whatsapp}&text={mensagem}`). A mensagem vai codificada para chegar inteira mesmo com `&`, `#`, `?` ou `%` no texto.
-12. Botão Email: abre o app de e-mail com destinatário = e-mail da ONG, assunto `Herói do caso: {título}` e a mesma mensagem no corpo (`sendMail` → `MailComposer.composeAsync`).
-13. A seta no topo volta para a lista (`navigateBack` → `router.back()`).
+9. Shows the NGO with city and state ("Nome de Cidade/UF"), the title of the incident and the value in reais.
+10. The contact message is always the same, only the data changes (`message`):
+    `Olá {NGO}, estou entrando em contato pois gostaria de ajudar no caso "{title}" com o valor de {value in reais}`.
+11. WhatsApp button: opens WhatsApp at the NGO's number with the message already written (`sendWhatsapp` → `whatsapp://send?phone={whatsapp}&text={message}`). The message is encoded so it arrives whole even with `&`, `#`, `?` or `%` in the text.
+12. Email button: opens the e-mail app with the NGO's e-mail as the recipient, the subject `Herói do caso: {title}` and the same message in the body (`sendMail` → `MailComposer.composeAsync`).
+13. The arrow at the top goes back to the list (`navigateBack` → `router.back()`).
 
-Geral:
+General:
 
-14. O app só lê dados: não tem login nem cadastro. Quem cadastra ONGs e casos é o site (`../frontend`).
-15. As telas não têm cabeçalho nativo; o topo de cada tela é desenhado pelo próprio app (`src/app/_layout.js`, `headerShown: false`).
+14. The app only reads data: it has no login or registration. NGOs and incidents are registered on the site (`../frontend`).
+15. The screens have no native header; the top of each screen is drawn by the app itself (`src/app/_layout.js`, `headerShown: false`).
 
-## Testes
+## Tests
 
 ```bash
 npm test
 ```
 
-Roda o Jest (preset `jest-expo`) com cobertura. Os testes abrem o app de verdade pelo Expo Router (`renderRouter`), com o backend, o WhatsApp (`Linking.openURL`) e o e-mail (`expo-mail-composer`) simulados.
+Runs Jest (`jest-expo` preset) with coverage. The tests open the real app through Expo Router (`renderRouter`), with the backend, WhatsApp (`Linking.openURL`) and e-mail (`expo-mail-composer`) mocked.
 
-O comando falha se a cobertura de `src/**/*.js` ficar abaixo de 99% em statements, branches, functions ou lines (`coverageThreshold` em `package.json`). Nenhum arquivo de `src` fica de fora da conta.
+The command fails if the coverage of `src/**/*.js` drops below 99% in statements, branches, functions or lines (`coverageThreshold` in `package.json`). No file in `src` is left out.

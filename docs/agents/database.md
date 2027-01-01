@@ -1,16 +1,18 @@
-# Banco de dados
+# Database
 
-SQLite pelo Knex. A configuração está em `backend/knexfile.js`: `development` grava em `src/database/db.sqlite` (não
-versionado) e `test` usa `:memory:`. `backend/src/database/connection.js` escolhe pelo `NODE_ENV`; tudo que não é
-`test` cai em `development`.
+SQLite through Knex. The configuration is in `backend/knexfile.js`: `development` writes to `src/database/db.sqlite` (not
+versioned) and `test` uses `:memory:`. `backend/src/database/connection.js` chooses by `NODE_ENV`; anything other than
+`test` falls into `development`.
 
-| Tabela | Colunas | Observação |
+| Table | Columns | Note |
 | --- | --- | --- |
-| `ongs` | `id` (texto, chave), `name`, `email`, `whatsapp`, `city`, `uf` | O `id` tem 8 caracteres hexadecimais, gerados em `utils/generateUniqueId.js` |
-| `incidents` | `id` (automático), `title`, `description`, `value`, `ong_id` | `value` é **texto**: a API recebe número e devolve texto; site e app convertem ao formatar |
+| `ngos` | `id` (text, key), `name`, `email`, `whatsapp`, `city`, `state` | The `id` has 8 hexadecimal characters, generated in `utils/generateUniqueId.js` |
+| `incidents` | `id` (automatic), `title`, `description`, `value`, `ngo_id` | `value` is **text**: the API receives a number and returns text; the site and the app convert it when formatting |
 
-- `ong_id` referencia `ongs.id`, mas o SQLite só cobra chave estrangeira com `PRAGMA foreign_keys`, que o projeto não
-  liga. Quem garante que a ONG existe é o `IncidentController.create`.
-- `npm run migrate` em `backend/` cria ou atualiza o banco. Migration nova vai em `src/database/migrations/` com `up` e
-  `down`: os testes rodam os dois.
-- A lista pública pagina com `limit(5)` e `offset`, e o total vai no cabeçalho `X-Total-Count`.
+- `ngo_id` references `ngos.id`, but SQLite only enforces foreign keys with `PRAGMA foreign_keys`, which the project does
+  not turn on. What guarantees that the NGO exists is `IncidentController.create`.
+- `npm run migrate` in `backend/` creates or updates the database. A new migration goes in `src/database/migrations/`
+  with `up` and `down`: the tests run both.
+- The original migrations were edited once, to rename tables and columns to English. A `db.sqlite` from before that has
+  the old names and must be deleted and created again.
+- The public list paginates with `limit(5)` and `offset`, and the total goes in the `X-Total-Count` header.

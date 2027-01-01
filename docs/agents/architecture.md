@@ -1,67 +1,70 @@
-# Arquitetura
+# Architecture
 
-Três programas que só se falam por HTTP. Nenhum importa código do outro.
+Three programs that only talk over HTTP. None imports code from another.
 
 ```
-frontend (ONG)  ──┐
-                  ├── HTTP/JSON ──> backend ──> SQLite
-mobile (herói)  ──┘
+frontend (NGO)   ──┐
+                   ├── HTTP/JSON ──> backend ──> SQLite
+mobile (helper)  ──┘
 ```
 
 ## Backend (Express)
 
 `server.js` → `app.js` → `routes.js` → `controllers/` → `database/connection.js`
 
-- **`app.js`** monta o Express (CORS, JSON, rotas, erros do celebrate) sem abrir porta. Quem abre é `server.js`; por
-  isso os testes importam `app`.
-- **`routes.js`** é o único lugar com endereço e validação. A validação acontece antes do controller, que já recebe
-  dado no formato certo.
-- **`controllers/`** exportam um objeto com `index`, `create`, `delete` e falam direto com o Knex. A regra é curta e
-  mora ali: "só a dona apaga" está em `IncidentController.delete`. Não há camada de serviço ou repositório, e o tamanho
-  do projeto não pede. Se a mesma regra passar a ser usada por dois controllers, extraia uma função para `utils/`.
-- **`utils/`** tem função sem banco e sem HTTP (`generateUniqueId.js`).
+- **`app.js`** builds Express (CORS, JSON, routes, celebrate errors) without opening a port. `server.js` opens it; that
+  is why the tests import `app`.
+- **`routes.js`** is the only place with addresses and validation. Validation happens before the controller, which
+  already receives data in the right format.
+- **`controllers/`** export an object with `index`, `create`, `delete` and talk directly to Knex. The rules are short
+  and live there: "only the owner deletes" is in `IncidentController.delete`. There is no service or repository layer,
+  and the size of the project does not call for one. If the same rule comes to be used by two controllers, extract a
+  function into `utils/`.
+- **`utils/`** holds functions with no database and no HTTP (`generateUniqueId.js`).
 
-Rota nova: valide em `routes.js`, crie o método no controller do recurso e o teste em `tests/integration/`.
+New route: validate it in `routes.js`, create the method in the resource's controller and the test in
+`tests/integration/`.
 
 ## Frontend (React + Vite)
 
-`index.jsx` → `App.jsx` → `routes.jsx` → `pages/<Tela>/` → `services/api.js`
+`index.jsx` → `App.jsx` → `routes.jsx` → `pages/<Screen>/` → `services/api.js`
 
-- Cada tela é uma pasta com `index.jsx` e `styles.css`. A tela guarda o próprio estado com `useState`; não há estado
-  global. O que atravessa telas é a sessão, no `localStorage` (`ongId`, `ongName`).
-- `services/api.js` é a única instância do Axios. O endereço vem de `VITE_API_URL`.
-- Campo só com placeholder e botão só com ícone levam `aria-label`. O efeito que busca dados ignora a resposta que
-  chega depois de sair da tela (`pages/Profile`).
-- Falha da API vira `alert` na própria tela, com a pessoa onde estava. **Exceção conhecida:** a busca inicial de
-  `pages/Profile` não trata erro; a lista só fica vazia.
+- Each screen is a folder with `index.jsx` and `styles.css`. The screen keeps its own state with `useState`; there is no
+  global state. What crosses screens is the session, in `localStorage` (`ngoId`, `ngoName`).
+- `services/api.js` is the only Axios instance. The address comes from `VITE_API_URL`.
+- A field with only a placeholder and a button with only an icon get an `aria-label`. The effect that fetches data
+  ignores a response that arrives after leaving the screen (`pages/Profile`).
+- An API failure becomes an `alert` on the screen itself, with the person where they were. **Known exception:** the
+  initial fetch of `pages/Profile` does not handle errors; the list just stays empty.
 
-Ainda não existe `components/`: crie quando uma peça visual for usada por mais de uma tela.
+There is no `components/` yet: create it when a visual piece is used by more than one screen.
 
 ## Mobile (Expo)
 
-`src/app/` (rotas) → `src/pages/<Tela>/` → `src/hooks/` e `src/utils/` → `src/services/api.js`
+`src/app/` (routes) → `src/pages/<Screen>/` → `src/hooks/` and `src/utils/` → `src/services/api.js`
 
-- **`src/app/`** é do Expo Router: cada arquivo vira uma rota. Só reexporta a tela (`detail.js` → `pages/Detail`).
-  Não ponha componente ou função auxiliar ali, porque viraria endereço.
-- **`src/pages/`** tem a tela e os estilos (`StyleSheet`), sem busca de dados.
-- **`src/hooks/useIncidents.js`** guarda a paginação. O que a tela mostra (casos e total) é estado; o controle (página,
-  trava de busca dupla, fim da lista) é `ref`, porque precisa valer na hora e não redesenha nada.
-- **`src/utils/formatCurrency.js`** é o único lugar que formata reais no app.
-- O caso vai da lista para o detalhe pelos parâmetros da rota, sem nova chamada à API.
+- **`src/app/`** belongs to Expo Router: each file becomes a route. It only re-exports the screen (`detail.js` →
+  `pages/Detail`). Do not put a component or helper function there, because it would become an address.
+- **`src/pages/`** has the screen and the styles (`StyleSheet`), with no data fetching.
+- **`src/hooks/useIncidents.js`** holds the pagination. What the screen shows (incidents and total) is state; the
+  control (page, double-fetch lock, end of the list) is a `ref`, because it has to take effect at once and redraws
+  nothing.
+- **`src/utils/formatCurrency.js`** is the only place that formats reais in the app.
+- The incident goes from the list to the detail through the route parameters, with no new API call.
 
-## Por que não há código compartilhado
+## Why there is no shared code
 
-O site e o app formatam reais e chamam a API cada um do seu jeito. São poucas linhas e os empacotadores são diferentes
-(Vite e Metro); uni-los pediria workspaces, que o projeto não usa de propósito.
+The site and the app each format reais and call the API in their own way. It is a few lines and the bundlers are
+different (Vite and Metro); uniting them would require workspaces, which the project avoids on purpose.
 
-## Referências
+## References
 
-- Express: [segurança](https://expressjs.com/en/security) e
-  [desempenho e confiabilidade](https://expressjs.com/en/advanced/best-practice-performance.html). No Express 5 o erro de
-  um controller `async` já chega ao tratador de erros, por isso não há `try/catch` neles
+- Express: [security](https://expressjs.com/en/security) and
+  [performance and reliability](https://expressjs.com/en/advanced/best-practice-performance.html). In Express 5 the error
+  of an `async` controller already reaches the error handler, so they have no `try/catch`
 - Knex: [migrations](https://knexjs.org/guide/migrations.html)
-- React: [sincronizar com efeitos](https://react.dev/learn/synchronizing-with-effects) e
+- React: [synchronizing with effects](https://react.dev/learn/synchronizing-with-effects) and
   [eslint-plugin-react-hooks](https://react.dev/reference/eslint-plugin-react-hooks)
-- Expo Router: [conceitos](https://docs.expo.dev/router/basics/core-concepts/): só rota dentro de `src/app`
-- React Native: [acessibilidade](https://reactnative.dev/docs/accessibility)
-- Testing Library: [prioridade das buscas](https://testing-library.com/docs/queries/about)
+- Expo Router: [concepts](https://docs.expo.dev/router/basics/core-concepts/): only routes inside `src/app`
+- React Native: [accessibility](https://reactnative.dev/docs/accessibility)
+- Testing Library: [query priority](https://testing-library.com/docs/queries/about)

@@ -1,93 +1,106 @@
-# Be The Hero — guia para agentes
+# Be The Hero — guide for agents
 
-Projeto de estudo (Semana Omnistack 11, 2020) atualizado para versões atuais. Liga ONGs a quem quer ajudar: a ONG
-cadastra casos no site e qualquer pessoa vê a lista e entra em contato pelo app. São **três pacotes npm independentes**
-no mesmo repositório; a raiz só guarda ferramentas (lint, formatação, hooks) e scripts que chamam os três.
+Study project (Semana Omnistack 11, a 2020 course) upgraded to current versions. It connects NGOs with people who want to
+help: the NGO registers incidents on the site, and anyone can see the list and get in touch through the app. It is
+**three independent npm packages** in one repository; the root only holds tools (lint, formatting, hooks) and scripts
+that call the three.
 
-| Arquivo | Quando ler |
+| File | When to read it |
 | --- | --- |
-| `README.md` | Regras de negócio com o arquivo de cada uma, e como rodar |
-| `mobile/README.md` | Regras do app, numeradas |
-| `docs/agents/architecture.md` | Antes de criar ou mover código |
-| `docs/agents/testing.md` | Antes de escrever ou mudar teste |
-| `docs/agents/database.md` | Antes de mexer em tabela, migration ou consulta |
-| `docs/agents/skills/` | Guias de planejar, implementar, revisar, testar e simplificar |
+| `README.md` | Business rules with the file of each one, and how to run |
+| `mobile/README.md` | App rules, numbered |
+| `docs/agents/architecture.md` | Before creating or moving code |
+| `docs/agents/testing.md` | Before writing or changing a test |
+| `docs/agents/database.md` | Before touching a table, migration or query |
+| `docs/agents/skills/` | Guides to plan, implement, review, test and simplify |
 
-## Restrições absolutas
+## Language
 
-- **Contratos da API não mudam sozinhos.** `frontend/` e `mobile/` chamam as mesmas rotas de `backend/src/routes.js`;
-  mudar corpo, status ou cabeçalho pede mudança nos dois lados. O app depende do cabeçalho `X-Total-Count`, liberado
-  no CORS em `backend/src/app.js`.
-- **`ongId` e `ongName` são as chaves do `localStorage`** do site. Trocar o nome desloga quem já entrou.
-- **Toda rota que recebe dado valida com celebrate/Joi** em `backend/src/routes.js`. Dado inválido é 400, nunca queda.
-- **Só a ONG dona apaga o caso** (`IncidentController.delete`). Não remova a comparação de `ong_id`.
-- **Migration publicada não se edita:** crie outra.
-- **Cada pacote tem o seu `package.json` e o seu lock.** Nada de workspaces nem de dependência de produção na raiz.
-- **Não baixe versões presas em `overrides`** de `backend/` e `mobile/`: são correções de segurança (veja o README).
+- **Everything in the repository is in English:** code, comments, file names, tables and columns, API routes and
+  fields, tests, docs, commits and PRs.
+- **What the user reads is in Portuguese:** screen text, labels, placeholders, `aria-label`, alerts, and the WhatsApp
+  and e-mail messages. Tests that check visible text expect it in Portuguese.
+
+## Absolute constraints
+
+- **API contracts do not change on their own.** `frontend/` and `mobile/` call the same routes from
+  `backend/src/routes.js`; changing a body, status or header requires a change on both sides. The app depends on the
+  `X-Total-Count` header, exposed through CORS in `backend/src/app.js`.
+- **`ngoId` and `ngoName` are the site's `localStorage` keys.** Renaming them logs out everyone who is logged in.
+- **Every route that receives data validates it with celebrate/Joi** in `backend/src/routes.js`. Invalid data is a 400,
+  never a crash.
+- **Only the owner NGO deletes an incident** (`IncidentController.delete`). Do not remove the `ngo_id` comparison.
+- **Do not edit a published migration:** create another one.
+- **Each package has its own `package.json` and its own lock file.** No workspaces and no production dependency at the
+  root.
+- **Do not lower the versions pinned in `overrides`** in `backend/` and `mobile/`: they are security fixes (see the
+  README).
 
 ## Stack
 
-| Pacote | Tecnologia | Testes |
+| Package | Technology | Tests |
 | --- | --- | --- |
 | `backend/` | Node 24, Express 5, Knex 3, SQLite, celebrate/Joi (CommonJS) | Jest + Supertest |
 | `frontend/` | React 19, Vite 8, React Router 8, Axios (ESM) | Vitest + Testing Library |
 | `mobile/` | Expo SDK 58, React Native 0.88, Expo Router (ESM) | Jest (`jest-expo`) + Testing Library |
 
-JavaScript puro, sem TypeScript.
+Plain JavaScript, no TypeScript.
 
-## Estrutura de pastas
+## Folder structure
 
 ```
 backend/src/    app.js, server.js, routes.js, controllers/, database/, utils/
 backend/tests/  integration/ (HTTP), unit/, helpers/
-frontend/src/   routes.jsx, pages/<Tela>/{index.jsx,styles.css}, services/api.js, assets/
+frontend/src/   routes.jsx, pages/<Screen>/{index.jsx,styles.css}, services/api.js, assets/
 frontend/tests/
-mobile/src/     app/ (rotas do Expo Router), pages/<Tela>/{index.js,styles.js}, hooks/, utils/, services/api.js
+mobile/src/     app/ (Expo Router routes), pages/<Screen>/{index.js,styles.js}, hooks/, utils/, services/api.js
 mobile/__tests__/
 ```
 
-## Comandos (na raiz)
+## Commands (at the root)
 
-| Comando | O que faz |
+| Command | What it does |
 | --- | --- |
-| `npm install && npm run install:all` | Instala as ferramentas e os três pacotes |
-| `npm run lint` / `npm run lint:fix` | ESLint nos três |
-| `npm run format:check` / `npm run format` | Prettier nos três |
-| `npm test` (igual a `npm run coverage`) | Testes dos três, com cobertura mínima de 99% |
-| `npm run test:backend`, `test:frontend`, `test:mobile` | Um pacote só |
-| `npm run build` | Build do site em `frontend/dist/` |
+| `npm install && npm run install:all` | Installs the tools and the three packages |
+| `npm run lint` / `npm run lint:fix` | ESLint on all three |
+| `npm run format:check` / `npm run format` | Prettier on all three |
+| `npm test` (same as `npm run coverage`) | Tests of all three, with a minimum coverage of 99% |
+| `npm run test:backend`, `test:frontend`, `test:mobile` | One package only |
+| `npm run build` | Builds the site into `frontend/dist/` |
 
-Rodar cada parte: `npm run dev` em `backend/` (3333) e `frontend/` (3000), `npm start` em `mobile/`.
-O app em aparelho precisa de `EXPO_PUBLIC_API_URL` com o IP do computador.
+To run each part: `npm run dev` in `backend/` (3333) and `frontend/` (3000), `npm start` in `mobile/`.
+On a device, the app needs `EXPO_PUBLIC_API_URL` with the computer's IP.
 
-## Lint, formatação e hooks
+## Lint, formatting and hooks
 
-- Um `eslint.config.mjs` e um `.prettierrc` na raiz valem para os três. Limites: 400 linhas por arquivo, 80 por função,
-  complexidade 15. Não desligue regra para passar: divida o código.
-- `frontend/` e `mobile/` usam as regras recomendadas do `eslint-plugin-react-hooks`.
-- Em `src/`, `console.log` é erro; `console.warn` e `console.error` são aceitos para registrar falha da API.
-- Husky: `commit-msg` exige Conventional Commits, `pre-commit` roda lint-staged, `pre-push` roda lint e cobertura.
+- One `eslint.config.mjs` and one `.prettierrc` at the root apply to all three. Limits: 400 lines per file, 80 per
+  function, complexity 15. Do not turn a rule off to get through: split the code.
+- `frontend/` and `mobile/` use the recommended rules of `eslint-plugin-react-hooks`.
+- In `src/`, `console.log` is an error; `console.warn` and `console.error` are accepted to log API failures.
+- Husky: `commit-msg` requires Conventional Commits, `pre-commit` runs lint-staged, `pre-push` runs lint and coverage.
 
-## Git e publicação
+## Git and publishing
 
-- Branch principal: `master`. Trabalhe em branch e abra PR; o CI repete lint, formatação, testes, build e o
-  empacotamento do app.
-- Commits em português, no formato `tipo(escopo): descrição`; os escopos usados são `backend`, `frontend` e `mobile`.
-- Não há publicação automática. O `backend/Procfile` é do Heroku e ficou do curso.
+- Main branch: `master`. Work on a branch and open a PR; CI repeats lint, formatting, tests, build and the bundling of
+  the app.
+- Commits in English, in the format `type(scope): description`; the scopes in use are `backend`, `frontend` and
+  `mobile`.
+- There is no automatic publishing. `backend/Procfile` is for Heroku and was left over from the course.
 
-## Segurança
+## Security
 
-- **Não há senha:** o ID da ONG é a credencial. Por isso as listas públicas (`GET /ongs` e `GET /incidents`) não o
-  devolvem; há teste. É o desenho do curso: não use com dados reais sem trocar a autenticação.
-- Antes de publicar também faltariam limite de requisições, cabeçalhos de segurança e origem restrita no CORS.
-- `.env` não é versionado; só os `.env.example`. Tudo que começa com `VITE_` ou `EXPO_PUBLIC_` vai para o pacote
-  público: nunca ponha segredo ali.
-- Testes e prints usam ONGs e contatos fictícios.
+- **There is no password:** the NGO ID is the credential. That is why the public lists (`GET /ngos` and
+  `GET /incidents`) do not return it; there is a test for it. This is the course's design: do not use it with real data
+  without replacing the authentication.
+- Before publishing, rate limiting, security headers and a restricted CORS origin would also be missing.
+- `.env` is not versioned; only the `.env.example` files are. Everything that starts with `VITE_` or `EXPO_PUBLIC_`
+  goes into the public bundle: never put a secret there.
+- Tests and screenshots use fictional NGOs and contacts.
 
 ## Definition of Done
 
-- [ ] `npm run lint`, `npm run format:check`, `npm test` e `npm run build` passam na raiz
-- [ ] Mudou rota da API? Os dois clientes foram conferidos e o teste de integração cobre sucesso e erro
-- [ ] Mudou tela? Foi aberta com o backend rodando (o app, ao menos com `npm run web`)
-- [ ] Mudou o app? `npx expo export` em `mobile/` termina sem erro
-- [ ] Mudou regra de negócio? `README.md` ou `mobile/README.md` acompanha
+- [ ] `npm run lint`, `npm run format:check`, `npm test` and `npm run build` pass at the root
+- [ ] Changed an API route? Both clients were checked and the integration test covers success and error
+- [ ] Changed a screen? It was opened with the backend running (the app, at least with `npm run web`)
+- [ ] Changed the app? `npx expo export` in `mobile/` finishes without errors
+- [ ] Changed a business rule? `README.md` or `mobile/README.md` follows

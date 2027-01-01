@@ -1,30 +1,31 @@
-# Testes
+# Tests
 
-| Pacote | Onde | Como |
+| Package | Where | How |
 | --- | --- | --- |
-| `backend/` | `tests/integration/*.spec.js` | Requisição HTTP real contra `app` (Supertest) e SQLite em memória |
-| `backend/` | `tests/unit/*.spec.js` | Função ou módulo isolado |
-| `frontend/` | `tests/*.test.jsx` | Tela montada em jsdom, com `services/api` simulado |
-| `mobile/` | `__tests__/*.test.js` | App inteiro pelo Expo Router, com API, WhatsApp e e-mail simulados |
+| `backend/` | `tests/integration/*.spec.js` | Real HTTP request against `app` (Supertest) and in-memory SQLite |
+| `backend/` | `tests/unit/*.spec.js` | Isolated function or module |
+| `frontend/` | `tests/*.test.jsx` | Screen rendered in jsdom, with `services/api` mocked |
+| `mobile/` | `__tests__/*.test.js` | The whole app through Expo Router, with the API, WhatsApp and e-mail mocked |
 
-Na raiz: `npm test`, ou `npm run test:backend`, `test:frontend`, `test:mobile`. Um arquivo só:
-`npm run test:backend -- tests/integration/ong.spec.js`.
+At the root: `npm test`, or `npm run test:backend`, `test:frontend`, `test:mobile`. A single file:
+`npm run test:backend -- tests/integration/ngo.spec.js`.
 
-## Cobertura
+## Coverage
 
-Mínimo de 99% em linhas, funções, desvios e instruções, medido em toda execução. Os limites estão em
-`backend/jest.config.js`, `frontend/vite.config.js` e no campo `jest` de `mobile/package.json`. Ficam de fora só as
-migrations e o `server.js` do backend, com o motivo na configuração. Não aumente essa lista.
+A minimum of 99% in lines, functions, branches and statements, measured on every run. The thresholds are in
+`backend/jest.config.js`, `frontend/vite.config.js` and the `jest` field of `mobile/package.json`. Only the migrations
+and the backend's `server.js` are left out, with the reason in the configuration. Do not grow that list.
 
-## Convenções
+## Conventions
 
-- **Backend:** o ambiente tem que ser `test` (o script já define), senão o Knex usa o banco de desenvolvimento.
-  `resetDatabase` desfaz e refaz as migrations a cada teste; `closeDatabase` vai no `afterAll`. Crie dados com
-  `createOng` e `createIncident` (`tests/helpers/database.js`). Confira também o que ficou gravado, não só a resposta.
-- **Frontend:** `renderPage(<Tela />, '/rota')`, `fill(placeholder, valor)` e `expectNavigatedTo('/rota')` estão em
-  `tests/helpers.jsx`. Procure pelo texto ou papel que a pessoa vê.
-- **Mobile:** `makeIncident`, `makePage(casos, total)` e `brl('R$ 1,00')` estão em `__tests__/helpers.js`. O `Intl` usa
-  espaço sem quebra depois de "R$"; o `brl` cuida disso. O total chega como texto, igual ao cabeçalho real.
-- Os títulos dos testes estão em inglês no backend e no frontend, e em português no mobile. Siga o pacote.
+- **Backend:** the environment has to be `test` (the script already sets it), otherwise Knex uses the development
+  database. `resetDatabase` rolls the migrations back and runs them again for each test; `closeDatabase` goes in
+  `afterAll`. Create data with `createNgo` and `createIncident` (`tests/helpers/database.js`). Check what was stored
+  too, not just the response.
+- **Frontend:** `renderPage(<Screen />, '/route')`, `fill(placeholder, value)` and `expectNavigatedTo('/route')` are in
+  `tests/helpers.jsx`. Query by the text or role the person sees.
+- **Mobile:** `makeIncident`, `makePage(incidents, total)` and `brl('R$ 1,00')` are in `__tests__/helpers.js`. `Intl`
+  uses a non-breaking space after "R$"; `brl` takes care of that. The total arrives as text, like the real header.
+- Test titles are in English. The screen text they check is in Portuguese, exactly as the user sees it.
 
-Os testes do app não abrem o app num aparelho. Para isso, use o Expo Go ou um emulador.
+The app's tests do not open the app on a device. For that, use Expo Go or an emulator.
