@@ -1,20 +1,20 @@
 const request = require('supertest');
 const app = require('../../src/app');
-const { incidentData, resetDatabase, closeDatabase, createOng, createIncident } = require('../helpers/database');
+const { incidentData, resetDatabase, closeDatabase, createNgo, createIncident } = require('../helpers/database');
 
 describe('Profile', () => {
   beforeEach(resetDatabase);
 
   afterAll(closeDatabase);
 
-  it('should list only the incidents of the logged ONG', async () => {
-    const ongId = await createOng();
-    const otherOngId = await createOng({ name: 'Outra ONG' });
+  it('should list only the incidents of the logged NGO', async () => {
+    const ngoId = await createNgo();
+    const otherNgoId = await createNgo({ name: 'Outra ONG' });
 
-    const id = await createIncident(ongId, { title: 'Meu caso' });
-    await createIncident(otherOngId, { title: 'Caso de outra ONG' });
+    const id = await createIncident(ngoId, { title: 'Meu caso' });
+    await createIncident(otherNgoId, { title: 'Caso de outra ONG' });
 
-    const response = await request(app).get('/profile').set('Authorization', ongId);
+    const response = await request(app).get('/profile').set('Authorization', ngoId);
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual([
@@ -23,27 +23,27 @@ describe('Profile', () => {
         title: 'Meu caso',
         description: incidentData.description,
         value: '120',
-        ong_id: ongId,
+        ngo_id: ngoId,
       },
     ]);
   });
 
-  it('should not paginate the incidents of the logged ONG', async () => {
-    const ongId = await createOng();
+  it('should not paginate the incidents of the logged NGO', async () => {
+    const ngoId = await createNgo();
 
     for (let i = 1; i <= 6; i++) {
-      await createIncident(ongId, { title: `Caso ${i}` });
+      await createIncident(ngoId, { title: `Caso ${i}` });
     }
 
-    const response = await request(app).get('/profile').set('Authorization', ongId);
+    const response = await request(app).get('/profile').set('Authorization', ngoId);
 
     expect(response.body).toHaveLength(6);
   });
 
-  it('should return an empty list when the ONG has no incidents', async () => {
-    const ongId = await createOng();
+  it('should return an empty list when the NGO has no incidents', async () => {
+    const ngoId = await createNgo();
 
-    const response = await request(app).get('/profile').set('Authorization', ongId);
+    const response = await request(app).get('/profile').set('Authorization', ngoId);
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual([]);

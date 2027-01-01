@@ -9,13 +9,13 @@ import { expectNavigatedTo, renderPage } from './helpers';
 vi.mock('../src/services/api', () => ({ default: { get: vi.fn(), delete: vi.fn() } }));
 
 const incidents = [
-  { id: 1, title: 'Cadelinha atropelada', description: 'Precisa de cirurgia', value: '120', ong_id: 'abc12345' },
-  { id: 2, title: 'Gatinho doente', description: 'Precisa de remédio', value: '80.5', ong_id: 'abc12345' },
+  { id: 1, title: 'Cadelinha atropelada', description: 'Precisa de cirurgia', value: '120', ngo_id: 'abc12345' },
+  { id: 2, title: 'Gatinho doente', description: 'Precisa de remédio', value: '80.5', ngo_id: 'abc12345' },
 ];
 
 const auth = { headers: { Authorization: 'abc12345' } };
 
-// O Intl separa "R$" do numero com espaco sem quebra
+// Intl separates "R$" from the number with a non-breaking space
 const text = element => element.textContent.replace(/\u00a0/g, ' ');
 
 async function renderProfile() {
@@ -33,8 +33,8 @@ function incidentCard(title) {
 describe('Profile', () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem('ongId', 'abc12345');
-    localStorage.setItem('ongName', 'APAD');
+    localStorage.setItem('ngoId', 'abc12345');
+    localStorage.setItem('ngoName', 'APAD');
     vi.spyOn(window, 'alert').mockImplementation(() => {});
     api.get.mockResolvedValue({ data: incidents });
   });
@@ -45,7 +45,7 @@ describe('Profile', () => {
     vi.clearAllMocks();
   });
 
-  it('should greet the logged ONG and link to the new incident page', async () => {
+  it('should greet the logged NGO and link to the new incident page', async () => {
     await renderProfile();
 
     expect(screen.getByText('Bem vinda, APAD')).toBeTruthy();
@@ -53,7 +53,7 @@ describe('Profile', () => {
     expect(screen.getByRole('link', { name: 'Cadastrar novo caso' }).getAttribute('href')).toBe('/incidents/new');
   });
 
-  it('should list the incidents of the logged ONG with the value in reais', async () => {
+  it('should list the incidents of the logged NGO with the value in reais', async () => {
     await renderProfile();
 
     expect(api.get).toHaveBeenCalledWith('profile', auth);
@@ -73,12 +73,12 @@ describe('Profile', () => {
     expect(screen.getByRole('button', { name: 'Apagar o caso Gatinho doente' })).toBeTruthy();
   });
 
-  it('should ignore the incidents of an ONG that is no longer the logged one', async () => {
+  it('should ignore the incidents of an NGO that is no longer the logged one', async () => {
     let answerOldRequest;
     api.get.mockReturnValueOnce(new Promise(resolve => (answerOldRequest = resolve)));
 
     const { rerender } = render(<Profile />, { wrapper: MemoryRouter });
-    localStorage.setItem('ongId', 'def67890');
+    localStorage.setItem('ngoId', 'def67890');
     api.get.mockResolvedValue({ data: [incidents[1]] });
     rerender(<Profile />);
     await screen.findByText('Gatinho doente');
@@ -89,7 +89,7 @@ describe('Profile', () => {
     expect(screen.queryByText('Cadelinha atropelada')).toBeNull();
   });
 
-  it('should show an empty list when the ONG has no incidents', async () => {
+  it('should show an empty list when the NGO has no incidents', async () => {
     api.get.mockResolvedValue({ data: [] });
 
     renderPage(<Profile />, '/profile');
@@ -141,14 +141,14 @@ describe('Profile', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
 
-  it('should log out when the power button is clicked: forget the ONG and go to logon', async () => {
+  it('should log out when the power button is clicked: forget the NGO and go to logon', async () => {
     const { container } = await renderProfile();
 
     fireEvent.click(container.querySelector('header button'));
 
     await expectNavigatedTo('/');
 
-    expect(localStorage.getItem('ongId')).toBeNull();
-    expect(localStorage.getItem('ongName')).toBeNull();
+    expect(localStorage.getItem('ngoId')).toBeNull();
+    expect(localStorage.getItem('ngoName')).toBeNull();
   });
 });

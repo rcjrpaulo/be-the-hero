@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    // Cobertura sempre ligada: `npm test` falha se ficar abaixo de 99%.
+    // Coverage is always on: `npm test` fails if it drops below 99%.
     coverage: {
       enabled: true,
       provider: 'v8',

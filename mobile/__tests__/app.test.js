@@ -56,8 +56,8 @@ afterEach(() => {
   MailComposer.composeAsync.mockClear();
 });
 
-describe('lista de casos', () => {
-  it('busca a primeira página ao abrir e mostra o total de casos', async () => {
+describe('incident list', () => {
+  it('fetches the first page on open and shows the total number of incidents', async () => {
     api.get.mockResolvedValueOnce(makePage(firstPage, 7));
 
     const app = await openApp();
@@ -71,7 +71,7 @@ describe('lista de casos', () => {
     expect(screen.getAllByText('Ver mais detalhes')).toHaveLength(5);
   });
 
-  it('mostra ONG, título e valor em reais de cada caso', async () => {
+  it('shows the NGO, title and value in reais of each incident', async () => {
     api.get.mockResolvedValueOnce(
       makePage([makeIncident(1, { name: 'APAD', title: 'Cadelinha atropelada', value: 1234.5 })], 1)
     );
@@ -83,7 +83,7 @@ describe('lista de casos', () => {
     expect(screen.getByText(brl('R$ 1.234,50'))).toBeOnTheScreen();
   });
 
-  it('mostra total zero enquanto o backend não respondeu', async () => {
+  it('shows a total of zero until the backend responds', async () => {
     api.get.mockReturnValueOnce(deferred().promise);
 
     await openApp();
@@ -92,7 +92,7 @@ describe('lista de casos', () => {
     expect(screen.queryByText('Ver mais detalhes')).toBeNull();
   });
 
-  it('carrega a próxima página ao chegar no fim da lista e junta com a anterior', async () => {
+  it('loads the next page at the end of the list and appends it to the previous one', async () => {
     api.get.mockResolvedValueOnce(makePage(firstPage, 7)).mockResolvedValueOnce(makePage(secondPage, 7));
 
     await openApp();
@@ -106,7 +106,7 @@ describe('lista de casos', () => {
     expect(screen.getAllByText('Ver mais detalhes')).toHaveLength(7);
   });
 
-  it('para de buscar quando todos os casos já foram carregados', async () => {
+  it('stops fetching once every incident has been loaded', async () => {
     api.get.mockResolvedValueOnce(makePage(firstPage, 7)).mockResolvedValueOnce(makePage(secondPage, 7));
 
     await openApp();
@@ -119,7 +119,7 @@ describe('lista de casos', () => {
     expect(api.get).toHaveBeenCalledTimes(2);
   });
 
-  it('não dispara outra busca enquanto uma ainda está em andamento', async () => {
+  it('does not start another fetch while one is still in progress', async () => {
     const pending = deferred();
     api.get.mockReturnValueOnce(pending.promise);
 
@@ -136,7 +136,7 @@ describe('lista de casos', () => {
     expect(await screen.findByText('Caso 5')).toBeOnTheScreen();
   });
 
-  it('dois avisos de fim de lista no mesmo instante buscam a página uma vez só', async () => {
+  it('two end-of-list events at the same instant fetch the page only once', async () => {
     api.get.mockResolvedValueOnce(makePage(firstPage, 7)).mockResolvedValueOnce(makePage(secondPage, 7));
 
     await openApp();
@@ -151,12 +151,12 @@ describe('lista de casos', () => {
     expect(api.get).toHaveBeenCalledTimes(2);
   });
 
-  it('depois de uma falha do backend, tenta de novo a mesma página', async () => {
+  it('tries the same page again after a backend failure', async () => {
     const failure = new Error('Network Error');
     api.get.mockRejectedValueOnce(failure).mockResolvedValueOnce(makePage(firstPage, 7));
 
     await openApp();
-    await waitFor(() => expect(console.warn).toHaveBeenCalledWith('Não foi possível carregar os casos', failure));
+    await waitFor(() => expect(console.warn).toHaveBeenCalledWith('Could not load the incidents', failure));
     expect(screen.getByText('0 casos')).toBeOnTheScreen();
 
     await reachEndOfList();
@@ -166,7 +166,7 @@ describe('lista de casos', () => {
     expect(api.get).toHaveBeenLastCalledWith('incidents', { params: { page: 1 } });
   });
 
-  it('aplica o layout da tela (margens e cabeçalho em linha)', async () => {
+  it('applies the screen layout (margins and header in a row)', async () => {
     api.get.mockResolvedValueOnce(makePage(firstPage, 7));
 
     await openApp();
@@ -178,7 +178,7 @@ describe('lista de casos', () => {
     });
   });
 
-  it('abre o detalhe do caso escolhido', async () => {
+  it('opens the detail of the chosen incident', async () => {
     api.get.mockResolvedValueOnce(makePage(firstPage, 7));
 
     const app = await openApp();
@@ -191,7 +191,7 @@ describe('lista de casos', () => {
   });
 });
 
-describe('detalhe do caso', () => {
+describe('incident detail', () => {
   const incident = makeIncident(9, {
     name: 'Patas & Amigos',
     title: 'Cirurgia #2: 100% urgente?',
@@ -200,13 +200,13 @@ describe('detalhe do caso', () => {
     email: 'contato@patas.org',
     whatsapp: '5511988887777',
     city: 'São Paulo',
-    uf: 'SP',
+    state: 'SP',
   });
   const message = brl(
     'Olá Patas & Amigos, estou entrando em contato pois gostaria de ajudar no caso "Cirurgia #2: 100% urgente?" com o valor de R$ 350,90'
   );
 
-  it('mostra ONG com cidade/UF, título e valor em reais', async () => {
+  it('shows the NGO with city/state, title and value in reais', async () => {
     await openDetail(incident);
 
     expect(screen.getByText('Patas & Amigos de São Paulo/SP')).toBeOnTheScreen();
@@ -215,20 +215,20 @@ describe('detalhe do caso', () => {
     expect(screen.getByText('Entre em contato')).toBeOnTheScreen();
   });
 
-  it('abre o WhatsApp da ONG com a mensagem pronta', async () => {
+  it('opens the WhatsApp of the NGO with the message ready', async () => {
     await openDetail(incident);
     await fireEvent.press(screen.getByText('WhatsApp'));
 
     expect(Linking.openURL).toHaveBeenCalledTimes(1);
     const url = Linking.openURL.mock.calls[0][0];
     expect(url).toBe(`whatsapp://send?phone=5511988887777&text=${encodeURIComponent(message)}`);
-    // O texto precisa chegar inteiro mesmo com "&", "#", "?" e "%" no nome ou no título.
+    // The text must arrive whole even with "&", "#", "?" and "%" in the name or the title.
     const [, query] = url.split('?');
     const params = Object.fromEntries(query.split('&').map(pair => pair.split('=').map(decodeURIComponent)));
     expect(params).toEqual({ phone: '5511988887777', text: message });
   });
 
-  it('abre o e-mail para a ONG com assunto e mensagem prontos', async () => {
+  it('opens the e-mail to the NGO with subject and message ready', async () => {
     await openDetail(incident);
     await fireEvent.press(screen.getByText('Email'));
 
@@ -240,13 +240,13 @@ describe('detalhe do caso', () => {
     });
   });
 
-  it('a seta tem nome para o leitor de tela', async () => {
+  it('gives the arrow a name for screen readers', async () => {
     await openDetail(incident);
 
     expect(screen.getByRole('button', { name: 'Voltar' })).toBeOnTheScreen();
   });
 
-  it('volta para a lista ao tocar na seta', async () => {
+  it('goes back to the list when the arrow is tapped', async () => {
     const app = await openDetail(incident);
     expect(app.getPathname()).toBe('/detail');
 
@@ -257,7 +257,7 @@ describe('detalhe do caso', () => {
   });
 });
 
-describe('navegação', () => {
+describe('navigation', () => {
   function findHostNodes(node, type, found = []) {
     if (Array.isArray(node)) {
       node.forEach(child => findHostNodes(child, type, found));
@@ -270,7 +270,7 @@ describe('navegação', () => {
     return found;
   }
 
-  it('usa telas em pilha sem cabeçalho nativo e com fundo cinza claro', async () => {
+  it('uses stacked screens with no native header and a light gray background', async () => {
     await openDetail(makeIncident(1));
 
     const tree = screen.toJSON();

@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import api from '../services/api';
 
-// Lista paginada de casos: busca a primeira página ao montar e a seguinte a cada chamada de loadIncidents.
+// Paginated list of incidents: fetches the first page on mount and the next one on each call to loadIncidents.
 export default function useIncidents() {
   const [incidents, setIncidents] = useState([]);
   const [total, setTotal] = useState(0);
 
-  // Controle da busca, que a tela não mostra. Em ref, vale na hora: duas chamadas seguidas não buscam em dobro.
+  // Fetch control, not shown on the screen. In a ref it takes effect at once: two calls in a row do not fetch twice.
   const paging = useRef({ page: 1, loaded: 0, loading: false, finished: false });
 
   const loadIncidents = useCallback(async () => {
@@ -23,7 +23,7 @@ export default function useIncidents() {
       const response = await api.get('incidents', {
         params: { page: current.page },
       });
-      // Vem de um cabeçalho, por isso chega como texto.
+      // It comes from a header, so it arrives as text.
       const totalCount = response.headers['x-total-count'];
 
       setIncidents(loaded => [...loaded, ...response.data]);
@@ -33,7 +33,7 @@ export default function useIncidents() {
       current.loaded += response.data.length;
       current.finished = totalCount > 0 && current.loaded === Number(totalCount);
     } catch (error) {
-      console.warn('Não foi possível carregar os casos', error);
+      console.warn('Could not load the incidents', error);
     } finally {
       current.loading = false;
     }

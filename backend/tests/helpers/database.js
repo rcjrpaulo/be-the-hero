@@ -2,12 +2,12 @@ const request = require('supertest');
 const app = require('../../src/app');
 const connection = require('../../src/database/connection');
 
-const ongData = {
+const ngoData = {
   name: 'APAD 34',
   email: 'sovai@apad.com',
   whatsapp: '993916330',
   city: 'Ribeirao Preto',
-  uf: 'SP',
+  state: 'SP',
 };
 
 const incidentData = {
@@ -16,7 +16,7 @@ const incidentData = {
   value: 120,
 };
 
-// Banco de teste novo (sqlite em memoria) a cada teste
+// A fresh test database (in-memory sqlite) for each test
 async function resetDatabase() {
   await connection.migrate.rollback();
   await connection.migrate.latest();
@@ -26,28 +26,28 @@ async function closeDatabase() {
   await connection.destroy();
 }
 
-async function createOng(data = {}) {
+async function createNgo(data = {}) {
   const response = await request(app)
-    .post('/ongs')
-    .send({ ...ongData, ...data });
+    .post('/ngos')
+    .send({ ...ngoData, ...data });
 
   return response.body.id;
 }
 
-async function createIncident(ongId, data = {}) {
+async function createIncident(ngoId, data = {}) {
   const response = await request(app)
     .post('/incidents')
-    .set('Authorization', ongId)
+    .set('Authorization', ngoId)
     .send({ ...incidentData, ...data });
 
   return response.body.id;
 }
 
 module.exports = {
-  ongData,
+  ngoData,
   incidentData,
   resetDatabase,
   closeDatabase,
-  createOng,
+  createNgo,
   createIncident,
 };

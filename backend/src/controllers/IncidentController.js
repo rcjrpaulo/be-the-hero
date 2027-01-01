@@ -7,20 +7,20 @@ module.exports = {
     const [count] = await connection('incidents').count();
 
     const incidents = await connection('incidents')
-      .join('ongs', 'ongs.id', '=', 'incidents.ong_id')
+      .join('ngos', 'ngos.id', '=', 'incidents.ngo_id')
       .limit(5)
       .offset((page - 1) * 5)
-      // Sem o ong_id: ele é o login da ONG, e esta lista é pública.
+      // Without the ngo_id: it is the login of the NGO, and this list is public.
       .select(
         'incidents.id',
         'incidents.title',
         'incidents.description',
         'incidents.value',
-        'ongs.name',
-        'ongs.email',
-        'ongs.whatsapp',
-        'ongs.city',
-        'ongs.uf'
+        'ngos.name',
+        'ngos.email',
+        'ngos.whatsapp',
+        'ngos.city',
+        'ngos.state'
       );
 
     response.header('X-Total-Count', count['count(*)']);
@@ -30,16 +30,16 @@ module.exports = {
 
   async create(request, response) {
     const { title, description, value } = request.body;
-    const ong_id = request.headers.authorization;
+    const ngo_id = request.headers.authorization;
 
-    const ong = await connection('ongs').where('id', ong_id).select('id').first();
+    const ngo = await connection('ngos').where('id', ngo_id).select('id').first();
 
-    if (!ong) {
+    if (!ngo) {
       return response.status(401).json({ error: 'Operation not permitted.' });
     }
 
     const [id] = await connection('incidents').insert({
-      ong_id,
+      ngo_id,
       title,
       description,
       value,
@@ -49,15 +49,15 @@ module.exports = {
   },
   async delete(request, response) {
     const { id } = request.params;
-    const ong_id = request.headers.authorization;
+    const ngo_id = request.headers.authorization;
 
-    const incident = await connection('incidents').where('id', id).select('ong_id').first();
+    const incident = await connection('incidents').where('id', id).select('ngo_id').first();
 
     if (!incident) {
       return response.status(404).json({ error: 'Incident not found.' });
     }
 
-    if (incident.ong_id !== ong_id) {
+    if (incident.ngo_id !== ngo_id) {
       return response.status(401).json({ error: 'Operation not permitted.' });
     }
 

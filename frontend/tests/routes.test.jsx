@@ -46,8 +46,8 @@ describe('Routes', () => {
   });
 
   it('should show the profile page on /profile', async () => {
-    localStorage.setItem('ongId', 'abc12345');
-    localStorage.setItem('ongName', 'APAD');
+    localStorage.setItem('ngoId', 'abc12345');
+    localStorage.setItem('ngoName', 'APAD');
 
     renderAppAt('/profile');
 

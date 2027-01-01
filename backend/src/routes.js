@@ -1,27 +1,27 @@
 const express = require('express');
 const { celebrate, Segments, Joi } = require('celebrate');
 
-const OngController = require('./controllers/OngController');
+const NgoController = require('./controllers/NgoController');
 const IncidentController = require('./controllers/IncidentController');
 const ProfileController = require('./controllers/ProfileController');
 const SessionController = require('./controllers/SessionController');
 
 const routes = express.Router();
 
-routes.get('/ongs', OngController.index);
+routes.get('/ngos', NgoController.index);
 
 routes.post(
-  '/ongs',
+  '/ngos',
   celebrate({
     [Segments.BODY]: Joi.object().keys({
       name: Joi.string().required(),
       email: Joi.string().required().email(),
       whatsapp: Joi.string().required().min(8).max(15),
       city: Joi.string().required(),
-      uf: Joi.string().required().length(2),
+      state: Joi.string().required().length(2),
     }),
   }),
-  OngController.create
+  NgoController.create
 );
 
 routes.get(

@@ -35,7 +35,7 @@ describe('Register', () => {
     expect(screen.getByRole('link', { name: 'Já tenho cadastro' }).getAttribute('href')).toBe('/');
   });
 
-  it('should register the ONG, show the access ID and go back to logon', async () => {
+  it('should register the NGO, show the access ID and go back to logon', async () => {
     api.post.mockResolvedValue({ data: { id: 'abc12345' } });
 
     renderPage(<Register />, '/register');
@@ -46,12 +46,12 @@ describe('Register', () => {
     await expectNavigatedTo('/');
 
     expect(api.post).toHaveBeenCalledTimes(1);
-    expect(api.post).toHaveBeenCalledWith('ongs', {
+    expect(api.post).toHaveBeenCalledWith('ngos', {
       name: 'APAD',
       email: 'contato@apad.com.br',
       whatsapp: '16999990000',
       city: 'Ribeirão Preto',
-      uf: 'SP',
+      state: 'SP',
     });
     expect(window.alert).toHaveBeenCalledTimes(1);
     expect(window.alert).toHaveBeenCalledWith('Seu ID de acesso: abc12345');

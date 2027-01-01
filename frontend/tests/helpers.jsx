@@ -8,8 +8,8 @@ function CurrentPath() {
   return <div data-testid="current-path">{location.pathname}</div>;
 }
 
-// Monta a pagina na rota dela; qualquer outra rota mostra so o caminho atual,
-// assim o teste consegue ver para onde a pagina navegou.
+// Renders the page on its own route; any other route only shows the current path,
+// so the test can see where the page navigated to.
 export function renderPage(page, path) {
   return render(
     <MemoryRouter initialEntries={[path]}>

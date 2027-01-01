@@ -8,7 +8,7 @@ export function makeIncident(id, overrides = {}) {
     email: 'contato@apad.com.br',
     whatsapp: '5547999999999',
     city: 'Rio do Sul',
-    uf: 'SC',
+    state: 'SC',
     ...overrides,
   };
 }
@@ -17,7 +17,7 @@ export function makePage(incidents, total) {
   return { data: incidents, headers: { 'x-total-count': String(total) } };
 }
 
-// Intl coloca um espaço "não quebrável" entre "R$" e o número.
+// Intl puts a non-breaking space between "R$" and the number.
 export function brl(text) {
   return text.replace('R$ ', 'R$\u00a0');
 }

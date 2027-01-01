@@ -2,28 +2,28 @@ const request = require('supertest');
 const app = require('../../src/app');
 const connection = require('../../src/database/connection');
 const {
-  ongData,
+  ngoData,
   incidentData,
   resetDatabase,
   closeDatabase,
-  createOng,
+  createNgo,
   createIncident,
 } = require('../helpers/database');
 
 describe('Incident', () => {
-  let ongId;
+  let ngoId;
 
   beforeEach(async () => {
     await resetDatabase();
 
-    ongId = await createOng();
+    ngoId = await createNgo();
   });
 
   afterAll(closeDatabase);
 
   describe('create', () => {
-    it('should be able to create an incident for the logged ONG', async () => {
-      const response = await request(app).post('/incidents').set('Authorization', ongId).send(incidentData);
+    it('should be able to create an incident for the logged NGO', async () => {
+      const response = await request(app).post('/incidents').set('Authorization', ngoId).send(incidentData);
 
       expect(response.status).toBe(200);
       expect(response.body).toEqual({ id: 1 });
@@ -36,7 +36,7 @@ describe('Incident', () => {
           title: incidentData.title,
           description: incidentData.description,
           value: '120',
-          ong_id: ongId,
+          ngo_id: ngoId,
         },
       ]);
     });
@@ -44,7 +44,7 @@ describe('Incident', () => {
     it('should accept the value typed as text in the form', async () => {
       const response = await request(app)
         .post('/incidents')
-        .set('Authorization', ongId)
+        .set('Authorization', ngoId)
         .send({ ...incidentData, value: '80.5' });
 
       expect(response.status).toBe(200);
@@ -62,7 +62,7 @@ describe('Incident', () => {
       expect(await connection('incidents').select('*')).toEqual([]);
     });
 
-    it('should not create an incident for an ONG that does not exist', async () => {
+    it('should not create an incident for an NGO that does not exist', async () => {
       const response = await request(app).post('/incidents').set('Authorization', 'ffffffff').send(incidentData);
 
       expect(response.status).toBe(401);
@@ -74,7 +74,7 @@ describe('Incident', () => {
       const data = { ...incidentData };
       delete data[field];
 
-      const response = await request(app).post('/incidents').set('Authorization', ongId).send(data);
+      const response = await request(app).post('/incidents').set('Authorization', ngoId).send(data);
 
       expect(response.status).toBe(400);
       expect(response.body.validation.body.keys).toEqual([field]);
@@ -84,7 +84,7 @@ describe('Incident', () => {
     it('should require a numeric value', async () => {
       const response = await request(app)
         .post('/incidents')
-        .set('Authorization', ongId)
+        .set('Authorization', ngoId)
         .send({ ...incidentData, value: 'cento e vinte' });
 
       expect(response.status).toBe(400);
@@ -93,8 +93,8 @@ describe('Incident', () => {
   });
 
   describe('list', () => {
-    it('should list the incidents with the data of their ONG', async () => {
-      const id = await createIncident(ongId);
+    it('should list the incidents with the data of their NGO', async () => {
+      const id = await createIncident(ngoId);
 
       const response = await request(app).get('/incidents');
 
@@ -105,33 +105,33 @@ describe('Incident', () => {
           title: incidentData.title,
           description: incidentData.description,
           value: '120',
-          name: ongData.name,
-          email: ongData.email,
-          whatsapp: ongData.whatsapp,
-          city: ongData.city,
-          uf: ongData.uf,
+          name: ngoData.name,
+          email: ngoData.email,
+          whatsapp: ngoData.whatsapp,
+          city: ngoData.city,
+          state: ngoData.state,
         },
       ]);
     });
 
-    it('should not expose the ID of the ONG, because it is the login', async () => {
-      await createIncident(ongId);
+    it('should not expose the ID of the NGO, because it is the login', async () => {
+      await createIncident(ngoId);
 
       const response = await request(app).get('/incidents');
 
-      expect(response.text).not.toContain(ongId);
+      expect(response.text).not.toContain(ngoId);
     });
 
-    it('should list incidents of every ONG', async () => {
-      const otherOngId = await createOng({ name: 'Outra ONG' });
+    it('should list incidents of every NGO', async () => {
+      const otherNgoId = await createNgo({ name: 'Outra ONG' });
 
-      await createIncident(ongId, { title: 'Caso A' });
-      await createIncident(otherOngId, { title: 'Caso B' });
+      await createIncident(ngoId, { title: 'Caso A' });
+      await createIncident(otherNgoId, { title: 'Caso B' });
 
       const response = await request(app).get('/incidents');
 
       expect(response.body.map(incident => [incident.title, incident.name])).toEqual([
-        ['Caso A', ongData.name],
+        ['Caso A', ngoData.name],
         ['Caso B', 'Outra ONG'],
       ]);
     });
@@ -146,7 +146,7 @@ describe('Incident', () => {
 
     it('should paginate 5 incidents per page and send the total in X-Total-Count', async () => {
       for (let i = 1; i <= 7; i++) {
-        await createIncident(ongId, { title: `Caso ${i}` });
+        await createIncident(ngoId, { title: `Caso ${i}` });
       }
 
       const first = await request(app).get('/incidents');
@@ -180,11 +180,11 @@ describe('Incident', () => {
   });
 
   describe('delete', () => {
-    it('should let the owner ONG delete its incident', async () => {
-      const id = await createIncident(ongId);
-      const keptId = await createIncident(ongId, { title: 'Fica' });
+    it('should let the owner NGO delete its incident', async () => {
+      const id = await createIncident(ngoId);
+      const keptId = await createIncident(ngoId, { title: 'Fica' });
 
-      const response = await request(app).delete(`/incidents/${id}`).set('Authorization', ongId);
+      const response = await request(app).delete(`/incidents/${id}`).set('Authorization', ngoId);
 
       expect(response.status).toBe(204);
       expect(response.body).toEqual({});
@@ -194,11 +194,11 @@ describe('Incident', () => {
       expect(incidents).toEqual([{ id: keptId }]);
     });
 
-    it('should not let another ONG delete the incident', async () => {
-      const otherOngId = await createOng({ name: 'Outra ONG' });
-      const id = await createIncident(ongId);
+    it('should not let another NGO delete the incident', async () => {
+      const otherNgoId = await createNgo({ name: 'Outra ONG' });
+      const id = await createIncident(ngoId);
 
-      const response = await request(app).delete(`/incidents/${id}`).set('Authorization', otherOngId);
+      const response = await request(app).delete(`/incidents/${id}`).set('Authorization', otherNgoId);
 
       expect(response.status).toBe(401);
       expect(response.body).toEqual({ error: 'Operation not permitted.' });
@@ -206,7 +206,7 @@ describe('Incident', () => {
     });
 
     it('should not delete without the Authorization header', async () => {
-      const id = await createIncident(ongId);
+      const id = await createIncident(ngoId);
 
       const response = await request(app).delete(`/incidents/${id}`);
 
@@ -215,14 +215,14 @@ describe('Incident', () => {
     });
 
     it('should answer 404 (not crash) when the incident does not exist', async () => {
-      const response = await request(app).delete('/incidents/999').set('Authorization', ongId);
+      const response = await request(app).delete('/incidents/999').set('Authorization', ngoId);
 
       expect(response.status).toBe(404);
       expect(response.body).toEqual({ error: 'Incident not found.' });
     });
 
     it('should require a numeric incident id', async () => {
-      const response = await request(app).delete('/incidents/abc').set('Authorization', ongId);
+      const response = await request(app).delete('/incidents/abc').set('Authorization', ngoId);
 
       expect(response.status).toBe(400);
       expect(response.body.validation.params.keys).toEqual(['id']);

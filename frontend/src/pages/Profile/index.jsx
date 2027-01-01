@@ -9,8 +9,8 @@ import './styles.css';
 import logoImg from '../../assets/logo.svg';
 
 export default function Profile() {
-  const ongName = localStorage.getItem('ongName');
-  const ongId = localStorage.getItem('ongId');
+  const ngoName = localStorage.getItem('ngoName');
+  const ngoId = localStorage.getItem('ngoId');
   const [incidents, setIncidents] = useState([]);
   const navigate = useNavigate();
 
@@ -18,7 +18,7 @@ export default function Profile() {
     try {
       await api.delete(`incidents/${id}`, {
         headers: {
-          Authorization: ongId,
+          Authorization: ngoId,
         },
       });
 
@@ -39,7 +39,7 @@ export default function Profile() {
     api
       .get('profile', {
         headers: {
-          Authorization: ongId,
+          Authorization: ngoId,
         },
       })
       .then(response => {
@@ -48,17 +48,17 @@ export default function Profile() {
         }
       });
 
-    // Resposta que chega depois de sair da tela não mexe mais no estado.
+    // A response that arrives after leaving the screen no longer touches the state.
     return () => {
       ignore = true;
     };
-  }, [ongId]);
+  }, [ngoId]);
 
   return (
     <div className="profile-container">
       <header>
         <img src={logoImg} alt="Be the Hero" />
-        <span>Bem vinda, {ongName}</span>
+        <span>Bem vinda, {ngoName}</span>
 
         <Link className="button" to="/incidents/new">
           Cadastrar novo caso

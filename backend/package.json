@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "API do Be The Hero (Semana Omnistack 11)",
+  "description": "Be The Hero API (Semana Omnistack 11)",
   "main": "src/server.js",
   "private": true,
   "engines": {

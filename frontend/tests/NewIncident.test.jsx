@@ -16,7 +16,7 @@ function fillForm() {
 describe('NewIncident', () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem('ongId', 'abc12345');
+    localStorage.setItem('ngoId', 'abc12345');
     vi.spyOn(window, 'alert').mockImplementation(() => {});
   });
 
@@ -34,7 +34,7 @@ describe('NewIncident', () => {
     expect(screen.getByRole('link', { name: 'Voltar para home' }).getAttribute('href')).toBe('/profile');
   });
 
-  it('should create the incident for the logged ONG and go back to the profile', async () => {
+  it('should create the incident for the logged NGO and go back to the profile', async () => {
     api.post.mockResolvedValue({ data: { id: 1 } });
 
     renderPage(<NewIncident />, '/incidents/new');

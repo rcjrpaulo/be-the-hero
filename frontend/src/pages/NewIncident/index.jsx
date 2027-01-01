@@ -15,7 +15,7 @@ export default function NewIncident() {
 
   const navigate = useNavigate();
 
-  const ongId = localStorage.getItem('ongId');
+  const ngoId = localStorage.getItem('ngoId');
 
   async function handleNewIncident(e) {
     e.preventDefault();
@@ -29,7 +29,7 @@ export default function NewIncident() {
     try {
       await api.post('incidents', data, {
         headers: {
-          Authorization: ongId,
+          Authorization: ngoId,
         },
       });
 

@@ -12,7 +12,7 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [city, setCity] = useState('');
-  const [uf, setUf] = useState('');
+  const [state, setState] = useState('');
 
   const navigate = useNavigate();
 
@@ -24,11 +24,11 @@ export default function Register() {
       email,
       whatsapp,
       city,
-      uf,
+      state,
     };
 
     try {
-      const response = await api.post('ongs', data);
+      const response = await api.post('ngos', data);
 
       alert(`Seu ID de acesso: ${response.data.id}`);
 
@@ -80,8 +80,8 @@ export default function Register() {
               aria-label="UF"
               placeholder="UF"
               style={{ width: 80 }}
-              value={uf}
-              onChange={e => setUf(e.target.value)}
+              value={state}
+              onChange={e => setState(e.target.value)}
             />
           </div>
 

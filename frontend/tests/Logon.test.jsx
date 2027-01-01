@@ -30,7 +30,7 @@ describe('Logon', () => {
     expect(screen.getByRole('link', { name: 'Não tenho cadastro' }).getAttribute('href')).toBe('/register');
   });
 
-  it('should log in with the ONG ID, remember the ONG and go to the profile', async () => {
+  it('should log in with the NGO ID, remember the NGO and go to the profile', async () => {
     api.post.mockResolvedValue({ data: { name: 'APAD' } });
 
     renderPage(<Logon />, '/');
@@ -42,8 +42,8 @@ describe('Logon', () => {
 
     expect(api.post).toHaveBeenCalledTimes(1);
     expect(api.post).toHaveBeenCalledWith('sessions', { id: 'abc12345' });
-    expect(localStorage.getItem('ongId')).toBe('abc12345');
-    expect(localStorage.getItem('ongName')).toBe('APAD');
+    expect(localStorage.getItem('ngoId')).toBe('abc12345');
+    expect(localStorage.getItem('ngoName')).toBe('APAD');
     expect(window.alert).not.toHaveBeenCalled();
   });
 
@@ -61,7 +61,7 @@ describe('Logon', () => {
 
     expect(screen.getByRole('heading', { name: 'Faça seu logon' })).toBeTruthy();
     expect(screen.queryByTestId('current-path')).toBeNull();
-    expect(localStorage.getItem('ongId')).toBeNull();
-    expect(localStorage.getItem('ongName')).toBeNull();
+    expect(localStorage.getItem('ngoId')).toBeNull();
+    expect(localStorage.getItem('ngoName')).toBeNull();
   });
 });

@@ -4,24 +4,24 @@ const connection = require('../database/connection');
 
 module.exports = {
   async index(request, response) {
-    // Sem o id: ele é o login da ONG, e esta lista é pública.
-    const ongs = await connection('ongs').select('name', 'email', 'whatsapp', 'city', 'uf');
+    // Without the id: it is the login of the NGO, and this list is public.
+    const ngos = await connection('ngos').select('name', 'email', 'whatsapp', 'city', 'state');
 
-    return response.json(ongs);
+    return response.json(ngos);
   },
 
   async create(request, response) {
-    const { name, email, whatsapp, city, uf } = request.body;
+    const { name, email, whatsapp, city, state } = request.body;
 
     const id = generateUniqueId();
 
-    await connection('ongs').insert({
+    await connection('ngos').insert({
       id,
       name,
       email,
       whatsapp,
       city,
-      uf,
+      state,
     });
 
     return response.json({ id });

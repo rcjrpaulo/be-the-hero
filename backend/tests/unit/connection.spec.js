@@ -51,7 +51,7 @@ describe('Database connection', () => {
 
     await connection.migrate.latest();
 
-    expect(await connection.schema.hasTable('ongs')).toBe(true);
+    expect(await connection.schema.hasTable('ngos')).toBe(true);
     expect(await connection.schema.hasTable('incidents')).toBe(true);
 
     await connection.destroy();

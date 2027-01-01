@@ -17,13 +17,13 @@ describe('services/api', () => {
     }
   });
 
-  it('usa o endereço do backend definido em EXPO_PUBLIC_API_URL', () => {
+  it('uses the backend address set in EXPO_PUBLIC_API_URL', () => {
     process.env.EXPO_PUBLIC_API_URL = 'http://192.168.0.10:3333';
 
     expect(loadApi().defaults.baseURL).toBe('http://192.168.0.10:3333');
   });
 
-  it('usa http://localhost:3333 quando a variável não está definida', () => {
+  it('uses http://localhost:3333 when the variable is not set', () => {
     delete process.env.EXPO_PUBLIC_API_URL;
 
     expect(loadApi().defaults.baseURL).toBe('http://localhost:3333');
