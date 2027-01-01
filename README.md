@@ -175,3 +175,7 @@ The file where each rule lives in the code is in parentheses.
   (`backend/src/app.js`, `backend/src/routes.js`).
 - On the site, any API failure becomes an alert on the screen and the person stays where they were
   (`frontend/src/pages`).
+
+## License
+
+[MIT](LICENSE). The images and the layout come from the Rocketseat course and are not covered by it.
